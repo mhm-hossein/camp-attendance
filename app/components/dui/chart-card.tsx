@@ -193,7 +193,7 @@ export function ChartCard({
     <div
       {...slotProps?.root}
       className={cn(
-        "w-full max-w-lg rounded-2xl border border-ink-200 bg-card p-2 text-card-foreground shadow-card",
+        "min-w-0 w-full max-w-lg rounded-2xl border border-ink-200 bg-card p-2 text-card-foreground shadow-card",
         className,
         classNames?.root,
       )}
@@ -202,7 +202,7 @@ export function ChartCard({
       <div
         {...slotProps?.header}
         className={cn(
-          "flex items-center gap-3 px-2 pt-1 pb-3",
+          "flex min-w-0 items-center gap-3 px-2 pt-1 pb-3",
           classNames?.header,
         )}
       >
@@ -212,7 +212,7 @@ export function ChartCard({
         >
           <IconBarChart className="size-6.5" variant="Bulk" />
         </span>
-        <h3 className="min-w-0 flex-1 truncate text-2xl tracking-tight">
+        <h3 className="min-w-0 flex-1 truncate text-lg tracking-tight sm:text-2xl">
           {title}
         </h3>
         {actionableActions && actionableActions.length > 0 && (

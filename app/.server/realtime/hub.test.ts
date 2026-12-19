@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { localDateString } from "~/shared/date";
 import type { PublicAttendanceRow } from "~/shared/types";
-import { loadPublicRows } from "../services/attendance";
+import {
+  autoCloseExpiredSessions,
+  loadPublicRows,
+} from "../services/attendance";
 import {
   LiveHub,
   authorizeUpgrade,
@@ -23,6 +26,7 @@ vi.mock("../services/settings", () => ({
 
 vi.mock("../services/attendance", () => ({
   loadPublicRows: vi.fn(async () => [] as PublicAttendanceRow[]),
+  autoCloseExpiredSessions: vi.fn(async () => 0),
 }));
 
 const ROW: PublicAttendanceRow = {
@@ -168,6 +172,27 @@ describe("LiveHub", () => {
     await hub.publish({ kind: "upsert", date: today(), row: ROW });
     expect(loadPublicRows).not.toHaveBeenCalled();
     expect(hub.connectionCount).toBe(0);
+  });
+
+  it("sweeps expired sessions while boards are connected and stops after the last leaves", async () => {
+    vi.useFakeTimers();
+    const hub = new LiveHub();
+    try {
+      const board = fakeSocket();
+      hub.attach(board.socket);
+
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(autoCloseExpiredSessions).toHaveBeenCalledTimes(1);
+      expect(loadPublicRows).toHaveBeenCalledTimes(1);
+
+      board.disconnect();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(autoCloseExpiredSessions).toHaveBeenCalledTimes(1);
+      expect(loadPublicRows).toHaveBeenCalledTimes(1);
+    } finally {
+      hub.closeAll();
+      vi.useRealTimers();
+    }
   });
 
   it("drops a socket whose send throws instead of failing the broadcast", async () => {

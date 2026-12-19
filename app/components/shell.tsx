@@ -41,7 +41,7 @@ export function BrandLogo({
         draggable={false}
         className={cn(
           "block w-auto shrink-0 select-none rounded-lg",
-          imgClassName ?? (compact ? "h-9" : "h-11"),
+          imgClassName ?? (compact ? "h-10" : "h-12"),
         )}
       />
       {compact && !smallText ? null : (
@@ -104,7 +104,7 @@ function NavList({
             data-tour-id={`nav${item.to.replaceAll("/", "-")}`}
             className={({ isActive }) =>
               cn(
-                "group flex h-10 items-center gap-2.5 rounded-lg px-3 text-[0.8125rem] transition-colors",
+                "group flex h-11 items-center gap-2.5 rounded-lg px-3 text-[0.8125rem] transition-colors lg:h-10",
                 isActive
                   ? "sarv-nav-active font-bold"
                   : "font-medium text-navy-100/80 hover:bg-white/10 hover:text-white",
@@ -226,23 +226,23 @@ function DrawerNav({
           aria-label="منوی اصلی"
           tabIndex={-1}
           onKeyDown={trapFocus}
-          className="drawer-in fixed inset-y-0 start-0 z-modal flex w-[min(320px,88vw)] flex-col overflow-hidden bg-navy text-white shadow-modal outline-none"
+          className="drawer-in fixed inset-y-0 start-0 z-modal flex w-[min(320px,88vw)] flex-col overflow-hidden bg-navy pt-[env(safe-area-inset-top)] text-white shadow-modal outline-none"
         >
-          {/* Faded star lattice along the bottom quarter of the menu. */}
+          {/* Faded star lattice along the bottom half of the menu. */}
           <div
             aria-hidden="true"
-            className="sarv-stars-fade pointer-events-none absolute inset-x-0 bottom-0 h-1/4"
+            className="sarv-stars-fade pointer-events-none absolute inset-x-0 bottom-0 h-1/2"
           />
           <div className="relative z-10 flex h-16 items-center justify-between gap-2 border-b border-white/10 px-4">
             <Link to="/" onClick={onClose} className="min-w-0" aria-label="صفحه اصلی">
-              <BrandLogo compact light />
+              <BrandLogo compact light imgClassName="h-12" />
             </Link>
             <button
               ref={closeRef}
               type="button"
               onClick={onClose}
               aria-label="بستن منو"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
               <Icon name="x" className="h-4 w-4" />
             </button>
@@ -256,11 +256,11 @@ function DrawerNav({
           </nav>
 
           {onHelp ? (
-            <div className="relative z-10 border-t border-white/10 px-4 py-3">
+            <div className="relative z-10 border-t border-white/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 onClick={onHelp}
-                className="flex h-10 w-full items-center gap-2.5 rounded-lg px-1 text-[0.8125rem] font-medium text-navy-100 transition-colors hover:bg-white/10 hover:text-white"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-1 text-[0.8125rem] font-medium text-navy-100 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <Icon name="info" className="h-[1.125rem] w-[1.125rem] shrink-0 text-navy-100/70" />
                 راهنمای پنل
@@ -311,10 +311,10 @@ export function PortalShell({
 
       {/* ── Desktop sidebar (right column in RTL) ───────────────────────── */}
       <aside className="no-print sticky top-0 hidden h-screen flex-col overflow-hidden bg-navy text-white lg:flex">
-        {/* Faded star lattice along the bottom quarter of the menu. */}
+        {/* Faded star lattice along the bottom half of the menu. */}
         <div
           aria-hidden="true"
-          className="sarv-stars-fade pointer-events-none absolute inset-x-0 bottom-0 h-1/4"
+          className="sarv-stars-fade pointer-events-none absolute inset-x-0 bottom-0 h-1/2"
         />
         {/* Sidebar head shows only the official SARV lockup. */}
         <div className="relative z-10 flex h-16 shrink-0 items-center border-b border-white/10 px-4">
@@ -324,7 +324,7 @@ export function PortalShell({
             prefetch="intent"
             className="min-w-0 rounded-lg transition-opacity hover:opacity-90"
           >
-            <BrandLogo compact light imgClassName="h-12" />
+            <BrandLogo compact light imgClassName="h-14" />
           </Link>
         </div>
 
@@ -339,7 +339,7 @@ export function PortalShell({
       {/* ── Main column ─────────────────────────────────────────────────── */}
       <div className="flex min-h-screen min-w-0 flex-col">
         <header
-          className="no-print sticky top-0 z-sticky border-b border-ink-200 bg-card"
+          className="no-print sticky top-0 z-sticky border-b border-ink-200 bg-card pt-[env(safe-area-inset-top)]"
           data-tour-id="header-bar"
         >
           <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-6">
@@ -349,7 +349,7 @@ export function PortalShell({
               aria-label="باز کردن منو"
               aria-expanded={drawerOpen}
               aria-controls="mobile-nav"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ink-200 bg-card text-ink-700 transition-colors hover:bg-ink-50 lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-200 bg-card text-ink-700 transition-colors hover:bg-ink-50 lg:hidden"
             >
               <Icon name="menu" className="h-5 w-5" />
             </button>
@@ -359,7 +359,7 @@ export function PortalShell({
               aria-label="صفحه اصلی"
               className="shrink-0 rounded-lg lg:hidden"
             >
-              <BrandLogo compact />
+              <BrandLogo compact imgClassName="h-10 sm:h-12" />
             </Link>
 
             {/* Panel header: today's date on top, the active panel below. */}
@@ -374,7 +374,18 @@ export function PortalShell({
 
             <div className="min-w-0 flex-1 lg:hidden">
               <p className="truncate text-[0.8125rem] font-bold leading-5 text-ink-900">
-                {date ? formatJalali(date, "weekday") : "امروز"}
+                {date ? (
+                  <>
+                    <span className="min-[360px]:hidden">
+                      {formatJalali(date, "monthDay")}
+                    </span>
+                    <span className="hidden min-[360px]:inline">
+                      {formatJalali(date, "weekday")}
+                    </span>
+                  </>
+                ) : (
+                  "امروز"
+                )}
               </p>
               <p className="mt-0.5 truncate text-[0.6875rem] text-ink-500">
                 {isAdmin ? "پنل مدیریت" : "پنل اعضا"}
@@ -408,7 +419,14 @@ export function PortalShell({
           {children}
         </main>
 
-        <footer className="no-print mt-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-ink-200 px-4 py-4 text-center text-[0.6875rem] text-ink-500">
+        <footer
+          className={cn(
+            "no-print mt-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-ink-200 px-4 pt-4 text-center text-[0.6875rem] text-ink-500",
+            isAdmin
+              ? "pb-20 lg:pb-4"
+              : "pb-[max(1rem,env(safe-area-inset-bottom))]",
+          )}
+        >
           <BrandMark className="h-3.5 w-3.5 text-cypress-600" />
           <span>{campName}</span>
         </footer>

@@ -184,7 +184,14 @@ export function Modal({
               </button>
             ) : null}
           </div>
-          <div className="px-4 py-4 sm:px-5">{children}</div>
+          <div
+            className={cn(
+              "px-4 py-4 sm:px-5",
+              !footer && "pb-[max(1rem,env(safe-area-inset-bottom))]",
+            )}
+          >
+            {children}
+          </div>
           {footer ? (
             <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-ink-100 bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
               {footer}

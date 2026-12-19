@@ -1,6 +1,6 @@
 import { localDateString, nextLocalMidnightUtc } from "~/shared/date";
 import type { LiveEvent, LiveServerMessage } from "~/shared/types";
-import { loadPublicRows } from "../services/attendance";
+import { autoCloseExpiredSessions, loadPublicRows } from "../services/attendance";
 import { getSettings } from "../services/settings";
 import { consumeRateLimit } from "./rate-limit";
 import { setLivePublisher } from "./publish";
@@ -130,6 +130,8 @@ const MAX_SOCKETS = 500;
 const MAX_BUFFERED_BYTES = 1_048_576;
 const RESYNC_MIN_INTERVAL_MS = 5_000;
 const PING_MIN_INTERVAL_MS = 1_000;
+/** How often connected boards check for open sessions past their window end. */
+const AUTO_CLOSE_SWEEP_MS = 15_000;
 
 export class LiveHub {
   private readonly sockets = new Set<LiveSocket>();
@@ -138,6 +140,7 @@ export class LiveHub {
   /** The local date every open board is currently showing. */
   private currentDate: string | null = null;
   private midnightTimer: ReturnType<typeof setTimeout> | undefined;
+  private autoCloseTimer: ReturnType<typeof setInterval> | undefined;
   /** Set while the midnight task is running so attaches do not double-arm it. */
   private arming = false;
 
@@ -156,6 +159,7 @@ export class LiveHub {
     });
     socket.onClose(() => {
       this.sockets.delete(socket);
+      if (this.sockets.size === 0) this.clearAutoClose();
     });
 
     void this.sendSnapshot(socket);
@@ -163,6 +167,7 @@ export class LiveHub {
     // database, so an admin who changed it is picked up by the next board
     // that connects instead of waiting for the old midnight.
     void this.armMidnight();
+    this.armAutoClose();
   }
 
   async publish(event: LiveEvent): Promise<void> {
@@ -215,7 +220,35 @@ export class LiveHub {
       this.safeClose(socket, code, reason);
     }
     this.clearMidnight();
+    this.clearAutoClose();
     this.currentDate = null;
+  }
+
+  private armAutoClose(): void {
+    if (this.autoCloseTimer !== undefined) return;
+    this.autoCloseTimer = setInterval(() => {
+      if (this.sockets.size === 0) {
+        this.clearAutoClose();
+        return;
+      }
+      void (async () => {
+        try {
+          await autoCloseExpiredSessions();
+        } catch (error) {
+          console.error("live auto-close sweep failed", error);
+        }
+      })();
+    }, AUTO_CLOSE_SWEEP_MS);
+    // Connected boards may keep the hub alive; the timer itself must not hold
+    // the Node process open on its own.
+    (this.autoCloseTimer as { unref?: () => void }).unref?.();
+  }
+
+  private clearAutoClose(): void {
+    if (this.autoCloseTimer !== undefined) {
+      clearInterval(this.autoCloseTimer);
+      this.autoCloseTimer = undefined;
+    }
   }
 
   private async onClientMessage(

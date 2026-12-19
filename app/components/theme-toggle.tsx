@@ -49,7 +49,7 @@ export function ThemeToggle({
       aria-pressed={dark}
       title={dark ? "حالت روز" : "حالت شب"}
       className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
+        "inline-flex h-11 w-11 items-center justify-center rounded-lg border transition-colors sm:h-9 sm:w-9",
         tone === "navy"
           ? "border-white/20 bg-white/10 text-white hover:bg-white/15"
           : "border-ink-200 bg-card text-ink-600 hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900",
@@ -76,7 +76,7 @@ export function ThemeMenuItem({ className }: { className?: string }) {
       aria-label={dark ? "حالت روز" : "حالت شب"}
       aria-pressed={dark}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-ink-700 outline-none transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:bg-brand-50 focus-visible:text-brand-800",
+        "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-ink-700 outline-none transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:bg-brand-50 focus-visible:text-brand-800 sm:min-h-0 sm:px-2.5",
         className,
       )}
     >

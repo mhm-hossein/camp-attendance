@@ -367,7 +367,7 @@ export default function AdminAttendance({ loaderData, actionData }: Route.Compon
         </div>
       </Card>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-4">
         <Stat label="روز انتخابی" value={formatJalali(date, "weekday")} icon="calendar" tone="brand" />
         <Stat label="تعداد رکورد" value={toPersianDigits(rows.length)} icon="list" tone="sky" />
         <Stat

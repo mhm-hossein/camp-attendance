@@ -3,7 +3,7 @@ import { Link, useNavigation, useSearchParams } from "react-router";
 import { requireStudent, getIntParam } from "~/.server/guards";
 import { getStudentHistory } from "~/.server/services/attendance";
 import { getSettings } from "~/.server/services/settings";
-import { formatJalali } from "~/shared/date";
+import { formatClockFa, formatJalali } from "~/shared/date";
 import { toPersianDigits } from "~/shared/persian";
 import { Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader, TableSkeleton, buttonClass } from "~/components/ui";
 import { Icon } from "~/components/icons";
@@ -78,10 +78,10 @@ export default function StudentHistory({ loaderData }: Route.ComponentProps) {
                         {formatJalali(row.localDate, "weekday")}
                       </td>
                       <td className="border-b border-ink-100 px-3 py-2.5 text-center text-xs tabular">
-                        {row.entryAt ? toPersianDigits(new Date(row.entryAt).toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" })) : "—"}
+                        {formatClockFa(row.entryAt, timeZone)}
                       </td>
                       <td className="border-b border-ink-100 px-3 py-2.5 text-center text-xs tabular">
-                        {row.exitAt ? toPersianDigits(new Date(row.exitAt).toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" })) : "—"}
+                        {formatClockFa(row.exitAt, timeZone)}
                       </td>
                       <td className="border-b border-ink-100 px-3 py-2.5 text-center text-[0.6875rem] text-ink-600">
                         {formatMinutes(row.minutes)}
@@ -102,23 +102,44 @@ export default function StudentHistory({ loaderData }: Route.ComponentProps) {
             </div>
 
             <ul className="divide-y divide-ink-100 sm:hidden">
-              {history.rows.map((row) => (
-                <li key={row.id} className="px-4 py-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-ink-800">
-                      {formatJalali(row.localDate, "weekday")}
-                    </p>
-                  </div>
-                  <div className="mt-1.5 flex items-center justify-between text-[0.6875rem] text-ink-500">
-                    <span className="tabular">
-                      {formatMinutes(row.minutes)}
-                    </span>
-                    <span>
-                      {row.entrySource === "admin" ? "ثبت توسط مدیر" : "ثبت خودکار"}
-                    </span>
-                  </div>
-                </li>
-              ))}
+              {history.rows.map((row) => {
+                const pending =
+                  row.entryStatus === "pending" || row.exitStatus === "pending";
+                return (
+                  <li key={row.id} className="px-4 py-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-ink-800">
+                        {formatJalali(row.localDate, "weekday")}
+                      </p>
+                      {pending ? (
+                        <Badge tone="amber">در انتظار تایید</Badge>
+                      ) : (
+                        <Badge tone={row.entrySource === "admin" ? "sky" : "slate"}>
+                          {row.entrySource === "admin" ? "مدیر" : "خودکار"}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl bg-ink-50 px-3 py-2">
+                      <div className="flex items-center gap-1.5 text-xs">
+                        <span className="text-ink-500">ورود</span>
+                        <span className="font-semibold text-ink-800 tabular">
+                          {formatClockFa(row.entryAt, timeZone)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-xs">
+                        <span className="text-ink-500">خروج</span>
+                        <span className="font-semibold text-ink-800 tabular">
+                          {formatClockFa(row.exitAt, timeZone)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[0.6875rem] text-ink-600">
+                        <Icon name="clock" className="h-3.5 w-3.5 text-ink-400" />
+                        <span>{formatMinutes(row.minutes)}</span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </>
         )}
@@ -155,14 +176,17 @@ function PagerLink({
 }) {
   if (disabled) {
     return (
-      <span className="inline-flex h-9 select-none items-center justify-center gap-1.5 rounded-[10px] border border-ink-200 bg-ink-100 px-3 text-xs font-semibold text-ink-600">
+      <span className="inline-flex h-9 min-h-11 select-none items-center justify-center gap-1.5 rounded-[10px] border border-ink-200 bg-ink-100 px-3 text-xs font-semibold text-ink-600 sm:min-h-0">
         <Icon name={icon} className="h-3.5 w-3.5" />
         {label}
       </span>
     );
   }
   return (
-    <Link to={`?page=${page}`} className={buttonClass({ variant: "outline", size: "sm" })}>
+    <Link
+      to={`?page=${page}`}
+      className={buttonClass({ variant: "outline", size: "sm", className: "h-11 sm:h-9" })}
+    >
       <Icon name={icon} className="h-3.5 w-3.5" />
       {label}
     </Link>

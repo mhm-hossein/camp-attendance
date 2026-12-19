@@ -1,6 +1,6 @@
 import type { Route } from "./+types/admin.students.$id";
 import { useEffect, useRef, useState } from "react";
-import { Link, redirect, useFetcher, useRevalidator } from "react-router";
+import { Link, redirect, useFetcher, useLocation, useRevalidator } from "react-router";
 import { requireAdmin, mutationGuard, fail, zodFieldErrors } from "~/.server/guards";
 import { clientIp } from "~/.server/session";
 import {
@@ -240,6 +240,7 @@ export default function StudentDetail({ loaderData, actionData }: Route.Componen
   const [membershipOpen, setMembershipOpen] = useState(false);
   const [punchOpen, setPunchOpen] = useState(false);
   const revalidator = useRevalidator();
+  const location = useLocation();
   const accountFetcher = useFetcher<ActionResult>();
   const accountBusy = accountFetcher.state !== "idle";
   const [accountResult, setAccountResult] = useState<ActionResult | null>(null);
@@ -292,6 +293,13 @@ export default function StudentDetail({ loaderData, actionData }: Route.Componen
   useEffect(() => {
     if (actionData) setActionSeq((value) => value + 1);
   }, [actionData]);
+
+  useEffect(() => {
+    if (location.hash !== "#student-edit") return;
+    const target = document.getElementById("student-edit");
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [location.hash, location.key]);
 
   useEffect(() => {
     if (!awaitingAccount.current) return;
@@ -438,7 +446,7 @@ export default function StudentDetail({ loaderData, actionData }: Route.Componen
         </Card>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 lg:grid-cols-5">
         <Stat label="حضور امروز" value={<span className="text-base">{stateText(todayState)}</span>} icon="clock" tone="brand" />
         <Stat
           label="تاریخ آخرین پرداخت"
@@ -458,7 +466,7 @@ export default function StudentDetail({ loaderData, actionData }: Route.Componen
 
       {/* Latest attendance sits beside the membership card: the two boxes
           complement each other and together take one row instead of two. */}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Card className="min-w-0 overflow-hidden">
         <CardHeader
           title="آخرین سوابق حضور"
@@ -565,7 +573,7 @@ export default function StudentDetail({ loaderData, actionData }: Route.Componen
       )}
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Card className="min-w-0 overflow-hidden">
         <CardHeader
           title="اعتبار عضویت"
@@ -650,7 +658,7 @@ export default function StudentDetail({ loaderData, actionData }: Route.Componen
         </Card>
       </div>
 
-      <Card className="min-w-0 overflow-hidden" id="student-edit">
+      <Card className="min-w-0 scroll-mt-24 overflow-hidden" id="student-edit">
         <CardHeader title="ویرایش اطلاعات" icon="edit" />
         <div className="p-3 sm:p-4">
           <StudentForm

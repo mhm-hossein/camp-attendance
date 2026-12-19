@@ -162,7 +162,7 @@ export default function AdminPayments({ loaderData, actionData }: Route.Componen
         </Toast>
       ) : null}
 
-      <div className="mb-4 grid grid-cols-2 gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <Stat label="مجموع پرداخت‌ها" value={formatToman(sum)} icon="card" tone="green" />
         <Stat label="تعداد رکورد" value={toPersianDigits(total)} icon="list" tone="sky" />
       </div>

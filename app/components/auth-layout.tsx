@@ -55,10 +55,10 @@ export function AuthLayout({
   // available width.
   if (!aside) {
     return (
-      <main className="min-h-screen bg-ink-100 px-4 py-8 sm:px-8">
+      <main className="min-h-screen bg-ink-100 px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
         <div className="mx-auto w-full max-w-[96rem]">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-            <BrandLogo />
+            <BrandLogo compact imgClassName="h-11 sm:h-12" />
             {account ? (
               <UserMenu
                 role={account.role ?? "student"}
@@ -134,10 +134,10 @@ export function AuthLayout({
         </p>
       </aside>
 
-      <main className="flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:px-8">
+      <main className="flex min-h-screen flex-col items-center justify-center px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8">
         <div className={`w-full ${wide ? "max-w-[36rem]" : "max-w-[27rem]"}`}>
           <div className="mb-5 flex items-center justify-between gap-2 lg:hidden">
-            <BrandLogo />
+            <BrandLogo compact imgClassName="h-11 sm:h-12" />
             <GuestAuthButtons
               hideLogin={pathname === "/login"}
               hideRegister={pathname === "/register"}

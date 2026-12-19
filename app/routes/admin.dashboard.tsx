@@ -110,7 +110,6 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
   return (
     <div>
       <PageHeader
-        eyebrow={formatJalali(date, "weekday")}
         title="داشبورد مدیریت"
         description="نمای کلی حضور امروز و وضعیت اعضای کمپ"
         actions={
@@ -128,7 +127,7 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5" data-tour-id="admin-stats">
+      <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 lg:grid-cols-5" data-tour-id="admin-stats">
         {reloading ? (
           Array.from({ length: 5 }).map((_, index) => <StatSkeleton key={index} />)
         ) : (
@@ -137,7 +136,9 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
             <Stat label="حاضر در کمپ (الان)" value={toPersianDigits(stats.present)} hint="ورود تاییدشده بدون خروج" icon="check-circle" tone="green" />
             <Stat label="اعضای دارای ورود امروز" value={toPersianDigits(attendanceRows.length)} hint={`${toPersianDigits(stats.todayEntries)} رکورد ورود`} icon="users" tone="sky" />
             <Stat label="حضور ناقص" value={toPersianDigits(stats.incomplete)} hint="بدون تکمیل نوبت دوم" icon="clock" tone="amber" />
-            <Stat label="غایب" value={toPersianDigits(stats.absent)} hint="بدون ورود تاییدشده" icon="warning" tone="red" />
+            <div className="min-[360px]:col-span-2 lg:col-span-1">
+              <Stat label="غایب" value={toPersianDigits(stats.absent)} hint="بدون ورود تاییدشده" icon="warning" tone="red" />
+            </div>
           </>
         )}
       </div>

@@ -38,10 +38,12 @@ export default function StudentPayments({ loaderData }: Route.ComponentProps) {
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3">
         <Stat label="مجموع پرداخت‌ها" value={formatToman(total)} icon="card" tone="green" />
         <Stat label="تعداد پرداخت" value={toPersianDigits(payments.length)} icon="list" tone="sky" />
-        <Stat label="سال جاری" value={formatToman(thisYear)} icon="calendar" tone="brand" />
+        <div className="min-[360px]:col-span-2 sm:col-span-1">
+          <Stat label="سال جاری" value={formatToman(thisYear)} icon="calendar" tone="brand" />
+        </div>
       </div>
 
       <Card className="overflow-hidden" data-tour-id="payments-card">

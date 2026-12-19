@@ -542,7 +542,7 @@ export function KpiChart({
   return (
     <div
       className={cn(
-        "w-full max-w-xl rounded-2xl border border-ink-200 bg-card p-5 text-card-foreground shadow-card",
+        "min-w-0 w-full max-w-xl rounded-2xl border border-ink-200 bg-card p-5 text-card-foreground shadow-card",
         className,
       )}
       {...rest}

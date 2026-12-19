@@ -349,7 +349,7 @@ export default function StudentAttendance({ loaderData }: Route.ComponentProps) 
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-4">
         <Stat
           label="ورود"
           value={state.entry1 ? formatClockFa(state.entry1, timeZone) : "—"}

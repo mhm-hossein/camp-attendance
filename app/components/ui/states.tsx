@@ -59,15 +59,13 @@ export function SkeletonText({
 /** Placeholder for a KPI tile that keeps the final card geometry. */
 export function StatSkeleton() {
   return (
-    <div className="relative rounded-2xl border border-ink-200 bg-card p-4 ps-5 shadow-card" aria-hidden="true">
+    <div className="relative rounded-2xl border border-ink-200 bg-card p-3.5 ps-4 shadow-card sm:p-4 sm:ps-5" aria-hidden="true">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-2">
-          <Skeleton className="h-3 w-2/3" />
-          <Skeleton className="h-6 w-1/2" />
-          <Skeleton className="h-3 w-3/4" />
-        </div>
-        <Skeleton className="h-9 w-9 shrink-0 rounded-xl" />
+        <Skeleton className="h-3 w-2/3" />
+        <Skeleton className="h-8 w-8 shrink-0 rounded-lg sm:h-9 sm:w-9" />
       </div>
+      <Skeleton className="mt-2 h-6 w-1/2" />
+      <Skeleton className="mt-2 h-3 w-3/4" />
     </div>
   );
 }

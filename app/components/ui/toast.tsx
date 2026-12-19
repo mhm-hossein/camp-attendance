@@ -66,8 +66,10 @@ function getToastHost(position: ToastPosition): HTMLElement | null {
   if (existing?.isConnected) return existing;
   const host = document.createElement("div");
   host.className = cn(
-    "no-print pointer-events-none fixed bottom-4 z-toast flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2",
-    position === "bottom-left" ? "left-4" : "right-4",
+    "no-print pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] z-toast flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2",
+    position === "bottom-left"
+      ? "left-[max(1rem,env(safe-area-inset-left))]"
+      : "right-[max(1rem,env(safe-area-inset-right))]",
   );
   // The toast column lives inside the overlay root, above modals and menus.
   (getOverlayRoot() ?? document.body).appendChild(host);

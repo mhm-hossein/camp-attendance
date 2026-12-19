@@ -281,7 +281,7 @@ export function SeatHallTabs({
             aria-selected={selected}
             onClick={() => onChange(hall.id)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition",
+              "inline-flex h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition sm:h-9",
               disabled
                 ? selected
                   ? "border-danger-500 bg-danger-500 text-white"

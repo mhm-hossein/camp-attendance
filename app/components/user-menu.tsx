@@ -122,7 +122,7 @@ export function UserMenu({
         aria-controls={open ? menuId : undefined}
         aria-label={`حساب کاربری ${name}`}
         className={cn(
-          "flex h-9 max-w-[12rem] items-center gap-2 rounded-lg border py-1 pe-2 ps-1 text-xs font-semibold transition-colors",
+          "flex h-11 max-w-[12rem] items-center gap-2 rounded-lg border py-1 pe-2 ps-1 text-xs font-semibold transition-colors sm:h-9",
           open
             ? "border-brand-300 bg-brand-50 text-brand-800"
             : "border-ink-200 bg-card text-ink-700 hover:border-ink-300 hover:bg-ink-50",
@@ -152,7 +152,7 @@ export function UserMenu({
             dir="rtl"
             onKeyDown={onMenuKeyDown}
             style={position ?? { position: "fixed", top: -9999, left: -9999 }}
-            className="fade-in z-dropdown w-64 overflow-hidden rounded-xl border border-ink-200 bg-popover p-1.5 text-popover-foreground shadow-pop"
+            className="fade-in z-dropdown max-h-[min(70dvh,26rem)] w-64 overflow-y-auto overscroll-contain rounded-xl border border-ink-200 bg-popover p-1.5 text-popover-foreground shadow-pop"
           >
             <div className="flex items-center gap-2.5 rounded-lg bg-ink-50 px-2.5 py-2">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-xs font-bold text-white">
@@ -170,7 +170,7 @@ export function UserMenu({
               role="menuitem"
               to={dashboardHref}
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-ink-700 outline-none transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:bg-brand-50 focus-visible:text-brand-800"
+              className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-ink-700 outline-none transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:bg-brand-50 focus-visible:text-brand-800 sm:min-h-0 sm:px-2.5"
             >
               <Icon name="home" className="h-4 w-4 text-ink-500" />
               {dashboardLabel}
@@ -186,7 +186,7 @@ export function UserMenu({
                   setOpen(false);
                   onHelp();
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-ink-700 outline-none transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:bg-brand-50 focus-visible:text-brand-800"
+                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-ink-700 outline-none transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:bg-brand-50 focus-visible:text-brand-800 sm:min-h-0 sm:px-2.5"
               >
                 <Icon name="info" className="h-4 w-4 text-ink-500" />
                 راهنمای پنل
@@ -194,7 +194,7 @@ export function UserMenu({
             ) : null}
             <div aria-hidden="true" className="my-1.5 h-px bg-ink-200" />
             <LogoutButton
-              buttonClassName="flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg border-0 bg-transparent px-2.5 py-2 text-xs font-semibold text-ink-700 outline-none transition-colors hover:bg-danger-50 hover:text-danger-700 focus-visible:bg-danger-50 focus-visible:text-danger-700"
+              buttonClassName="flex min-h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-lg border-0 bg-transparent px-3 py-2 text-xs font-semibold text-ink-700 outline-none transition-colors hover:bg-danger-50 hover:text-danger-700 focus-visible:bg-danger-50 focus-visible:text-danger-700 sm:min-h-0 sm:px-2.5"
               label="خروج از حساب کاربری"
             />
           </div>

@@ -87,28 +87,19 @@ export function Stat({
 }) {
   const palette = STAT_TONES[tone];
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-ink-200 bg-card p-4 ps-5 shadow-card">
+    <div className="relative overflow-hidden rounded-2xl border border-ink-200 bg-card p-3.5 ps-4 shadow-card sm:p-4 sm:ps-5">
       <span
         aria-hidden="true"
         className={cn("absolute inset-y-4 start-0 w-1 rounded-e-full", palette.bar)}
       />
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs font-medium leading-5 text-ink-500">{label}</p>
-          <p
-            title={valueTitle}
-            className="mt-1 truncate text-xl font-bold leading-8 tracking-tight text-ink-900 tabular"
-          >
-            {value}
-          </p>
-          {hint ? (
-            <p className="mt-1 text-[0.6875rem] leading-5 text-ink-500">{hint}</p>
-          ) : null}
-        </div>
+        <p className="min-w-0 text-xs font-medium leading-5 text-ink-500">
+          {label}
+        </p>
         {icon ? (
           <span
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9",
               palette.icon,
             )}
           >
@@ -116,6 +107,15 @@ export function Stat({
           </span>
         ) : null}
       </div>
+      <p
+        title={valueTitle}
+        className="mt-1 text-lg font-bold leading-7 tracking-tight text-ink-900 tabular [overflow-wrap:anywhere] sm:text-xl sm:leading-8"
+      >
+        {value}
+      </p>
+      {hint ? (
+        <p className="mt-1 text-[0.6875rem] leading-5 text-ink-500">{hint}</p>
+      ) : null}
     </div>
   );
 }

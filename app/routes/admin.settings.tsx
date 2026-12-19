@@ -1,6 +1,6 @@
 import type { Route } from "./+types/admin.settings";
-import { useEffect, useState } from "react";
-import { Form, useBlocker, useFetcher, useRevalidator } from "react-router";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { Form, useFetcher, useRevalidator } from "react-router";
 import { requireAdmin, mutationGuard, fail, zodFieldErrors } from "~/.server/guards";
 import { getSettings, saveSettings } from "~/.server/services/settings";
 import { listStudentOptions } from "~/.server/services/students";
@@ -168,24 +168,10 @@ export default function AdminSettings({ loaderData, actionData }: Route.Componen
   const [showSeats, setShowSeats] = useState(settings.showPublicSeats);
   const [dirty, setDirty] = useState(false);
   const markDirty = () => setDirty(true);
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty && currentLocation.pathname !== nextLocation.pathname,
-  );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (actionData?.ok) setDirty(false);
   }, [actionData]);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const handler = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty]);
 
   return (
     <div>
@@ -196,6 +182,33 @@ export default function AdminSettings({ loaderData, actionData }: Route.Componen
       ) : actionData && !actionData.ok ? (
         <Toast key={actionData.error} tone="error" position="bottom-left" autoHideMs={7000}>
           {actionData.error}
+        </Toast>
+      ) : null}
+
+      {dirty ? (
+        <Toast
+          key="unsaved-settings"
+          tone="warning"
+          position="bottom-left"
+          autoHideMs={0}
+        >
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-bold">تغییرات تنظیمات ذخیره نشده است.</span>
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              icon="check"
+              onClick={() => {
+                const form = document.getElementById(
+                  "settings-form",
+                ) as HTMLFormElement | null;
+                form?.requestSubmit();
+              }}
+            >
+              ذخیره تنظیمات
+            </Button>
+          </span>
         </Toast>
       ) : null}
 
@@ -536,48 +549,6 @@ export default function AdminSettings({ loaderData, actionData }: Route.Componen
           </Button>
         </div>
       </Form>
-
-      <Modal
-        open={blocker.state === "blocked"}
-        onClose={() => blocker.reset?.()}
-        title="تغییرات ذخیره‌نشده"
-        description="تغییرات تنظیمات هنوز ذخیره نشده‌اند."
-        footer={
-          <>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => blocker.reset?.()}
-            >
-              انصراف
-            </Button>
-            <Button
-              type="button"
-              variant="danger"
-              onClick={() => blocker.proceed?.()}
-            >
-              خروج بدون ذخیره
-            </Button>
-            <Button
-              type="button"
-              icon="check"
-              onClick={() => {
-                blocker.reset?.();
-                (
-                  document.getElementById("settings-form") as HTMLFormElement | null
-                )?.requestSubmit();
-              }}
-            >
-              ذخیره تنظیمات
-            </Button>
-          </>
-        }
-      >
-        <Alert tone="warning">
-          اگر از این صفحه خارج شوید، تغییرات ذخیره‌نشده از بین می‌روند. برای
-          نگه‌داشتن آن‌ها روی «ذخیره تنظیمات» بزنید.
-        </Alert>
-      </Modal>
 
       <Card className="mt-4 overflow-hidden">
         <CardHeader

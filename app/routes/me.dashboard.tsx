@@ -142,7 +142,7 @@ export default function StudentDashboard({ loaderData }: Route.ComponentProps) {
         </div>
       </Card>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" data-tour-id="member-stats">
+      <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5" data-tour-id="member-stats">
         <Stat label="صندلی" value={user.seatNo > 0 ? toPersianDigits(user.seatNo) : "—"} icon="seat" tone="brand" />
         <Stat
           label="تعداد پرداخت"
@@ -165,21 +165,23 @@ export default function StudentDashboard({ loaderData }: Route.ComponentProps) {
           icon="calendar"
           tone="amber"
         />
-        <Stat
-          label="اعتبار عضویت"
-          value={
-            student?.membershipEnd
-              ? formatJalali(student.membershipEnd, "numeric")
-              : "—"
-          }
-          hint={membershipStatusText(
-            student?.membershipStart ?? null,
-            student?.membershipEnd ?? null,
-            today.date,
-          )}
-          icon="ticket"
-          tone={membershipInfo.state === "expired" ? "red" : "green"}
-        />
+        <div className="min-[360px]:col-span-2 md:col-span-1">
+          <Stat
+            label="اعتبار عضویت"
+            value={
+              student?.membershipEnd
+                ? formatJalali(student.membershipEnd, "numeric")
+                : "—"
+            }
+            hint={membershipStatusText(
+              student?.membershipStart ?? null,
+              student?.membershipEnd ?? null,
+              today.date,
+            )}
+            icon="ticket"
+            tone={membershipInfo.state === "expired" ? "red" : "green"}
+          />
+        </div>
       </div>
 
       <div className="mb-4 grid gap-4 lg:grid-cols-3">

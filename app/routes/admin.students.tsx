@@ -595,7 +595,7 @@ function RowActions({ id, active, name }: { id: string; active: boolean; name: s
   return (
     <div className="flex items-center justify-center gap-1.5">
       <Link
-        to={`/admin/students/${id}`}
+        to={`/admin/students/${id}#student-edit`}
         className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-100 hover:text-brand-700"
         aria-label="ویرایش"
         title="ویرایش"
@@ -622,7 +622,7 @@ function RowActions({ id, active, name }: { id: string; active: boolean; name: s
         aria-label={active ? "غیرفعال‌سازی" : "فعال‌سازی"}
         title={active ? "غیرفعال‌سازی" : "فعال‌سازی"}
       >
-        <Icon name="lock" className="h-5 w-5" />
+        <Icon name={active ? "lock" : "lock-open"} className="h-5 w-5" />
       </button>
       <button
         type="button"

@@ -143,15 +143,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-ink-100">
-      <header className="no-print relative isolate overflow-hidden bg-navy text-white">
+      <header className="no-print relative isolate overflow-hidden bg-navy pt-[env(safe-area-inset-top)] text-white">
         {/* Shamseh lattice: the same quiet 8-point star tiling as the hero. */}
         <div
           aria-hidden="true"
           className="sarv-stars pointer-events-none absolute inset-0 opacity-[0.05]"
         />
         <div className="relative mx-auto flex min-w-0 flex-nowrap items-center gap-2 px-3 py-2.5 sm:max-w-[96rem] sm:gap-3 sm:px-5">
-          <BrandLogo compact smallText light className="sm:hidden" />
-          <BrandLogo light subtitle={HOME_CAMP_NAME} className="hidden sm:flex" />
+          <BrandLogo compact smallText light className="sm:hidden" imgClassName="h-11" />
+          <BrandLogo light subtitle={HOME_CAMP_NAME} className="hidden sm:flex" imgClassName="h-14" />
           <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             {user ? (
               <UserMenu
@@ -173,7 +173,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   className={buttonClass({
                     size: "sm",
                     className:
-                      "h-9 gap-1.5 bg-white! px-3.5 text-[#0b2d5b]! hover:bg-navy-50! active:bg-navy-100! max-sm:px-2.5",
+                      "h-11 w-11 justify-center gap-1.5 bg-white! px-0 text-[#0b2d5b]! hover:bg-navy-50! active:bg-navy-100! sm:h-9 sm:w-auto sm:px-3.5",
                   })}
                 >
                   <Icon name="login" className="h-4 w-4" />
@@ -185,7 +185,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   className={buttonClass({
                     size: "sm",
                     className:
-                      "h-9 gap-1.5 border border-white/25 bg-transparent! px-3.5 text-white! hover:bg-white/10! max-sm:px-2.5",
+                      "h-11 w-11 justify-center gap-1.5 border border-white/25 bg-transparent! px-0 text-white! hover:bg-white/10! sm:h-9 sm:w-auto sm:px-3.5",
                   })}
                 >
                   <Icon name="user-plus" className="h-4 w-4" />
@@ -230,13 +230,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </p>
             </div>
 
-            <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="relative mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
               <FlipButton
                 asChild
                 variant="ghost"
                 size="md"
                 iconLeft={<Icon name="clock" />}
-                className="h-11! w-40 gap-2! rounded-[10px]! bg-white! px-5! text-sm! font-bold! text-[#0b2d5b]! hover:bg-navy-50! sm:w-44"
+                className="h-11! w-full! gap-2! rounded-[10px]! bg-white! px-3! text-sm! font-bold! text-[#0b2d5b]! hover:bg-navy-50! sm:w-44! sm:px-5!"
               >
                 <Link to={studentHref("entry")}>ثبت ورود</Link>
               </FlipButton>
@@ -246,7 +246,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 variant="ghost"
                 size="md"
                 iconLeft={<Icon name="logout" />}
-                className="h-11! w-40 gap-2! rounded-[10px]! border! border-white/25! bg-transparent! px-5! text-sm! font-semibold! text-white! hover:bg-white/10! sm:w-44"
+                className="h-11! w-full! gap-2! rounded-[10px]! border! border-white/25! bg-transparent! px-3! text-sm! font-semibold! text-white! hover:bg-white/10! sm:w-44! sm:px-5!"
               >
                 <Link to={studentHref("exit")}>ثبت خروج</Link>
               </FlipButton>

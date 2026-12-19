@@ -1,4 +1,5 @@
 import { env } from "~/.server/env";
+import { autoCloseExpiredSessions } from "./attendance";
 
 export type SeatMapStudent = {
   id: string;
@@ -13,6 +14,7 @@ export type SeatMapData = {
 };
 
 export async function getSeatMapData(date: string): Promise<SeatMapData> {
+  await autoCloseExpiredSessions();
   const students = await env.DB.prepare(
     `SELECT id, first_name, last_name, seat_no
      FROM students
@@ -68,6 +70,7 @@ export type PublicSeatMap = {
  * member name so visitors can recognise whose seat is reserved or occupied.
  */
 export async function getPublicSeatMap(date: string): Promise<PublicSeatMap> {
+  await autoCloseExpiredSessions();
   const [students, present] = await Promise.all([
     env.DB.prepare(
       `SELECT seat_no, first_name, last_name FROM students

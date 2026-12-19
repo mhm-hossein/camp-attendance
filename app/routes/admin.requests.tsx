@@ -1,5 +1,5 @@
 import type { Route } from "./+types/admin.requests";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { requireAdmin } from "~/.server/guards";
 import {
   getPendingRequestCount,
@@ -20,7 +20,6 @@ import {
   PageHeader,
 } from "~/components/ui";
 import { Icon } from "~/components/icons";
-import { Tabs } from "~/components/dui/tabs";
 
 const FILTERS: Array<{ value: RegistrationRequestStatus | "all"; label: string }> =
   [
@@ -60,7 +59,6 @@ export function meta() {
 
 export default function AdminRequests({ loaderData }: Route.ComponentProps) {
   const { requests, pendingCount, status } = loaderData;
-  const navigate = useNavigate();
 
   return (
     <div>
@@ -82,33 +80,35 @@ export default function AdminRequests({ loaderData }: Route.ComponentProps) {
         }
       />
 
-      <Tabs
-        label="وضعیت درخواست"
-        size="md"
-        value={status}
-        onValueChange={(next) =>
-          navigate(
-            next === "pending"
-              ? "/admin/requests?status=pending"
-              : `/admin/requests?status=${next}`,
-          )
-        }
-        options={FILTERS.map((filter) => ({
-          value: filter.value,
-          label:
-            filter.value === "pending" ? (
-              <span className="inline-flex items-center gap-1.5">
-                {filter.label}
+      <div
+        className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-ink-200 bg-card p-1 sm:flex sm:flex-wrap"
+        data-tour-id="requests-tabs"
+      >
+        {FILTERS.map((filter) => {
+          const active = status === filter.value;
+          return (
+            <Link
+              key={filter.value}
+              to={`/admin/requests?status=${filter.value}`}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-center text-xs font-bold transition sm:min-h-0 sm:flex-1",
+                filter.value === "all" && "max-sm:col-span-2",
+                active
+                  ? "bg-brand-700 text-white shadow-sm"
+                  : "text-ink-500 hover:bg-ink-100 hover:text-ink-800",
+              )}
+            >
+              {filter.label}
+              {filter.value === "pending" && pendingCount > 0 ? (
                 <span className="rounded-full bg-warning-400 px-1.5 text-[0.625rem] font-bold leading-4 text-warning-950">
                   {toPersianDigits(pendingCount)}
                 </span>
-              </span>
-            ) : (
-              filter.label
-            ),
-        }))}
-        className="mb-4"
-      />
+              ) : null}
+            </Link>
+          );
+        })}
+      </div>
 
       <Card className="overflow-hidden" data-tour-id="requests-card">
         {requests.length === 0 ? (
@@ -154,7 +154,7 @@ export default function AdminRequests({ loaderData }: Route.ComponentProps) {
                         <span>{formatJalali(request.createdAt.slice(0, 10))}</span>
                       </p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2 max-sm:basis-full max-sm:justify-end">
                       {request.hasReceipt ? (
                         <Badge tone="sky">رسید ضمیمه</Badge>
                       ) : null}

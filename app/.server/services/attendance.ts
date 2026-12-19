@@ -108,6 +108,7 @@ export async function loadStudentState(
   studentId: string,
   date: string,
 ): Promise<AttendanceState> {
+  await autoCloseExpiredSessions();
   const rows = await env.DB.prepare(
     "SELECT slot, entry_at, exit_at, entry_status, exit_status FROM attendance_sessions WHERE student_id = ? AND local_date = ? ORDER BY slot",
   )
@@ -125,6 +126,7 @@ export async function loadStudentState(
 export async function loadPublicRows(
   date: string,
 ): Promise<PublicAttendanceRow[]> {
+  await autoCloseExpiredSessions();
   const result = await env.DB.prepare(
     `SELECT s.id, s.first_name, s.last_name, s.seat_no, s.name_sort_key,
             a.slot, a.entry_at, a.exit_at, a.entry_status, a.exit_status
@@ -286,6 +288,84 @@ async function publishStudentRow(
   });
 }
 
+
+let autoCloseSweepInFlight: Promise<number> | null = null;
+
+/**
+ * Stamp the end of the working window as the exit time for approved sessions
+ * that are still open after their day's working hours end (today past the end
+ * boundary, or an earlier local day). Runs from attendance reads so the first
+ * view after the boundary settles the records; concurrent reads share one
+ * sweep.
+ */
+export async function autoCloseExpiredSessions(): Promise<number> {
+  if (autoCloseSweepInFlight) return autoCloseSweepInFlight;
+
+  const run = (async () => {
+    const settings = await getSettings();
+    const now = new Date();
+    const today = localDateString(now, settings.timezone);
+    const nowIso = now.toISOString();
+    const open = await env.DB.prepare(
+      `SELECT id, student_id, local_date, slot, entry_at, created_at
+       FROM attendance_sessions
+       WHERE exit_at IS NULL AND entry_at IS NOT NULL
+         AND entry_status = 'approved' AND local_date <= ?`,
+    )
+      .bind(today)
+      .all<{
+        id: string;
+        student_id: string;
+        local_date: string;
+        slot: number;
+        entry_at: string;
+        created_at: string;
+      }>();
+
+    let closed = 0;
+    const touched = new Set<string>();
+    for (const row of open.results) {
+      const workDay = workDayFor(settings, row.local_date);
+      // A closed day has no working-hours end to stamp.
+      if (!workDay.enabled) continue;
+      const exitIso = zonedDateTimeToUtcIso(
+        row.local_date,
+        workDay.end,
+        settings.timezone,
+      );
+      const exitMs = Date.parse(exitIso);
+      if (!Number.isFinite(exitMs) || exitMs > now.getTime()) continue;
+      if (exitMs <= Date.parse(row.entry_at)) continue;
+      // A backdated record created after the boundary was not open when work
+      // hours ended; leave it for the admin to complete.
+      if (Date.parse(row.created_at) > exitMs) continue;
+      const result = await env.DB.prepare(
+        `UPDATE attendance_sessions
+         SET exit_at = ?, exit_source = 'self', exit_status = 'approved',
+             updated_at = ?
+         WHERE id = ? AND exit_at IS NULL`,
+      )
+        .bind(exitIso, nowIso, row.id)
+        .run();
+      if ((result.meta?.changes ?? 0) > 0) {
+        closed += 1;
+        touched.add(`${row.student_id}\u0000${row.local_date}`);
+      }
+    }
+    for (const entry of touched) {
+      const [studentId, date] = entry.split("\u0000");
+      await publishStudentRow(studentId, date);
+    }
+    return closed;
+  })();
+
+  autoCloseSweepInFlight = run;
+  try {
+    return await run;
+  } finally {
+    if (autoCloseSweepInFlight === run) autoCloseSweepInFlight = null;
+  }
+}
 
 export type PunchOptions = {
   /**
@@ -1192,6 +1272,7 @@ export async function getAdminAttendance(
   date: string,
   query = "",
 ): Promise<AdminAttendanceRow[]> {
+  await autoCloseExpiredSessions();
   const q = query.trim();
   const like = searchLikePattern(q);
   const result = await env.DB.prepare(
@@ -1254,6 +1335,7 @@ export async function getStudentHistory(
   studentId: string,
   options: { from?: string; to?: string; page?: number; pageSize?: number } = {},
 ): Promise<{ rows: AttendanceHistoryRow[]; total: number; page: number; pageSize: number }> {
+  await autoCloseExpiredSessions();
   const page = Math.max(1, Math.floor(options.page ?? 1));
   const pageSize = Math.min(100, Math.max(5, Math.floor(options.pageSize ?? 20)));
   const conditions = ["student_id = ?"];
@@ -1326,6 +1408,7 @@ export async function getStudentHistory(
 }
 
 export async function getDashboardStats(date: string): Promise<DashboardStats> {
+  await autoCloseExpiredSessions();
   const students = await env.DB.prepare(
     `SELECT
        COUNT(*) AS total,

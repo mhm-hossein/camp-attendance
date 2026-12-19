@@ -22,7 +22,11 @@ export function GuestAuthButtons({
         <Link
           to="/login"
           aria-label="ورود به حساب"
-          className={buttonClass({ size: "sm", className: "h-9 gap-1.5 px-3" })}
+          className={buttonClass({
+            size: "sm",
+            className:
+              "h-11 w-11 justify-center gap-1.5 px-0 sm:h-9 sm:w-auto sm:px-3",
+          })}
         >
           <Icon name="login" className="h-4 w-4" />
           <span className="hidden sm:inline">ورود به حساب</span>
@@ -35,7 +39,8 @@ export function GuestAuthButtons({
           className={buttonClass({
             variant: "outline",
             size: "sm",
-            className: "h-9 gap-1.5 px-3",
+            className:
+              "h-11 w-11 justify-center gap-1.5 px-0 sm:h-9 sm:w-auto sm:px-3",
           })}
         >
           <Icon name="user-plus" className="h-4 w-4" />

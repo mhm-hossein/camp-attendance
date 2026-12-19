@@ -2,6 +2,7 @@ import { env } from "~/.server/env";
 import { minutesBetween } from "~/shared/date";
 import { buildState, type SlotRow } from "~/shared/attendance";
 import type { AttendanceState, StudentSummaryRow } from "~/shared/types";
+import { autoCloseExpiredSessions } from "./attendance";
 
 export type ReportStudentRow = {
   studentId: string;
@@ -54,6 +55,7 @@ type RawStudentDay = {
 };
 
 export async function getDailyReport(date: string): Promise<ReportStudentRow[]> {
+  await autoCloseExpiredSessions();
   const result = await env.DB.prepare(
     `SELECT s.id, s.first_name, s.last_name, s.seat_no, s.grade, s.school,
             a.slot, a.entry_at, a.exit_at, a.entry_status, a.exit_status
@@ -126,6 +128,7 @@ export async function getAttendanceRange(
   to: string,
   studentId?: string,
 ): Promise<RangeDetailRow[]> {
+  await autoCloseExpiredSessions();
   const conditions = [
     "a.local_date >= ?",
     "a.local_date <= ?",
@@ -181,6 +184,7 @@ export async function getStudentSummaries(
   from: string,
   to: string,
 ): Promise<StudentSummaryRow[]> {
+  await autoCloseExpiredSessions();
   const students = await env.DB.prepare(
     `SELECT id, first_name, last_name, seat_no, name_sort_key, is_active
      FROM students
