@@ -1192,6 +1192,21 @@
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
+
+  /* Page-header actions never wrap inside their label on phones: instead the
+     label scales with the viewport and buttons wrap as whole units when a row
+     gets too tight. This keeps every label aligned even at 320px. */
+  [data-page-actions] :is(a, button) {
+    white-space: nowrap;
+  }
+
+  [data-page-actions] > :is(a, button) {
+    flex: 1 1 auto;
+    max-width: 100%;
+    gap: 0.375rem !important;
+    padding-inline: clamp(0.375rem, 2vw, 0.5rem) !important;
+    font-size: clamp(0.625rem, 3.2vw, 0.8125rem) !important;
+  }
 }
 
 /* Vazirmatn's tabular figures are much wider than its proportional digits, so
@@ -1436,6 +1451,18 @@
   animation: onboard-card-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* The decorative preview strip on phones is hidden on short screens so the
+   welcome content and its navigation buttons always fit comfortably. */
+.onboard-mobile-preview {
+  display: none;
+}
+
+@media (max-width: 767px) and (min-height: 700px) {
+  .onboard-mobile-preview {
+    display: block;
+  }
+}
+
 @keyframes onboard-slide-in {
   from {
     opacity: 0;
@@ -1598,6 +1625,36 @@
   width: 448px;
   flex: none;
   transform: scale(0.74);
+}
+
+/* On phones the A4 sheet preview stacks one card per row and scales the fixed
+   448px card down so it never widens the layout viewport. Printing keeps the
+   two-column A4 layout above. */
+@media screen and (max-width: 767px) {
+  .bulk-card-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bulk-card-item {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* Screen-only preview cap: print styles still include every card. */
+  .bulk-mobile-extra,
+  .bulk-mobile-extra-page {
+    display: none !important;
+  }
+
+  .bulk-card-scale {
+    transform: scale(0.68);
+  }
+}
+
+@media screen and (max-width: 340px) {
+  .bulk-card-scale {
+    transform: scale(0.6);
+  }
 }
 
 .seat-print-caption {

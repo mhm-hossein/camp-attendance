@@ -89,6 +89,7 @@ export const ADMIN_STEPS: TourStep[] = [
     icon: "ticket",
     placement: "bottom",
     padding: 8,
+    desktopOnly: true,
   },
   {
     id: "admin-stats",

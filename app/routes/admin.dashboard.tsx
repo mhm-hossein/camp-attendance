@@ -116,15 +116,33 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
     <div>
       <PageHeader
         title="داشبورد مدیریت"
+        actionsGrid
         actions={
           <>
-            <LinkButton to="/admin/attendance" variant="outline" size="sm" icon="clock">
-              ثبت دستی حضور
+            <LinkButton
+              to="/admin/attendance"
+              variant="outline"
+              size="sm"
+              icon="clock"
+            >
+              <span className="sm:hidden">ثبت حضور</span>
+              <span className="max-sm:hidden">ثبت دستی حضور</span>
             </LinkButton>
-            <LinkButton to="/admin/reports" variant="secondary" size="sm" icon="download">
-              گزارش‌ها و خروجی اکسل
+            <LinkButton
+              to="/admin/reports"
+              variant="secondary"
+              size="sm"
+              icon="download"
+            >
+              <span className="sm:hidden">گزارش‌ها</span>
+              <span className="max-sm:hidden">گزارش‌ها و خروجی اکسل</span>
             </LinkButton>
-            <LinkButton to="/admin/students/new" size="sm" icon="plus">
+            <LinkButton
+              to="/admin/students/new"
+              size="sm"
+              icon="plus"
+              className="max-sm:col-span-2"
+            >
               عضو جدید
             </LinkButton>
           </>
@@ -134,17 +152,11 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
       <div className="mb-4" data-tour-id="admin-stats">
         {reloading ? (
           <>
-            {/* Mobile skeleton mirrors the 2 + 3 KPI grid below. */}
+            {/* Mobile skeleton mirrors the 2x2 KPI grid below. */}
             <div className="overflow-hidden rounded-2xl border border-ink-200 bg-card shadow-card sm:hidden">
-              <dl className="grid grid-cols-6 gap-px bg-ink-100">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className={cn(
-                      "bg-card px-2.5 py-1.5",
-                      index < 2 ? "col-span-3" : "col-span-2",
-                    )}
-                  >
+              <dl className="grid grid-cols-2 gap-px bg-ink-100">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="bg-card px-3 py-2">
                     <Skeleton className="h-3 w-2/3" />
                     <Skeleton className="mt-1.5 h-3.5 w-1/3" />
                   </div>
@@ -152,7 +164,7 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
               </dl>
             </div>
             <div className="hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4">
-              {Array.from({ length: 5 }).map((_, index) => (
+              {Array.from({ length: 4 }).map((_, index) => (
                 <StatSkeleton key={index} />
               ))}
             </div>
@@ -163,14 +175,14 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
               layout="grid"
               items={[
                 { label: "اعضای فعال", value: `${toPersianDigits(stats.activeStudents)} نفر` },
-                { label: "تعداد نفرات حاضر(الان)", value: `${toPersianDigits(stats.present)} نفر` },
-                { label: "تعداد نفراتی که حاضر بوده اند", value: `${toPersianDigits(attendanceRows.length)} نفر` },
+                { label: "حاضر (الان)", value: `${toPersianDigits(stats.present)} نفر` },
+                { label: "کل حاضرین امروز", value: `${toPersianDigits(attendanceRows.length)} نفر` },
                 { label: "غایب", value: `${toPersianDigits(stats.absent)} نفر` },
               ]}
             />
             <div className="hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4">
               <Stat label="اعضای فعال" value={`${toPersianDigits(stats.activeStudents)} نفر`} hint={`از ${toPersianDigits(stats.totalStudents)} نفر`} icon="users" tone="brand" />
-              <Stat label="حاضر(الان)" value={`${toPersianDigits(stats.present)} نفر`} icon="check-circle" tone="green" />
+              <Stat label="حاضر (الان)" value={`${toPersianDigits(stats.present)} نفر`} icon="check-circle" tone="green" />
               <Stat label="کل حاضرین امروز" value={`${toPersianDigits(attendanceRows.length)} نفر`} icon="users" tone="sky" />
               <Stat label="غایب" value={`${toPersianDigits(stats.absent)} نفر`} icon="warning" tone="red" />
             </div>

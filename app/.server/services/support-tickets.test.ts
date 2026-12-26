@@ -17,6 +17,7 @@ let countWaitingTicketsForStudent: typeof import("./support-tickets").countWaiti
 let markTicketAsRead: typeof import("./support-tickets").markTicketAsRead;
 let replyToTicket: typeof import("./support-tickets").replyToTicket;
 let setTicketStatus: typeof import("./support-tickets").setTicketStatus;
+let deleteTicket: typeof import("./support-tickets").deleteTicket;
 let getSupportAttachment: typeof import("./support-attachments").getSupportAttachment;
 let prepareSupportAttachments: typeof import("./support-attachments").prepareSupportAttachments;
 let getAdminNotifications: typeof import("./notifications").getAdminNotifications;
@@ -80,6 +81,7 @@ beforeAll(async () => {
     markTicketAsRead,
     replyToTicket,
     setTicketStatus,
+    deleteTicket,
   } = await import("./support-tickets"));
   ({ getSupportAttachment, prepareSupportAttachments } = await import(
     "./support-attachments"
@@ -501,5 +503,62 @@ describe("support tickets", () => {
         item.id.startsWith(`ticket:${ticketId}:`),
       ),
     ).toBe(false);
+  });
+
+  it("deletes a closed ticket and every stored row, attachment and audit entry", async () => {
+    const studentId = await makeStudent();
+    const ticketId = await createTicket({
+      student: student(studentId),
+      subject: "حذف کامل تیکت",
+      body: "متن اولیه تیکت برای حذف.",
+      ip: "127.0.0.1",
+    });
+    const attachmentData = btoa("sensitive attachment");
+    await replyToTicket({
+      ticketId,
+      body: "",
+      attachments: [
+        { name: "secret.txt", mime: "text/plain", data: attachmentData },
+      ],
+      student: student(studentId),
+    });
+    const attachmentId = (await listTicketsForStudent(studentId))[0].messages
+      .flatMap((message) => message.attachments)[0]?.id;
+    expect(attachmentId).toBeTruthy();
+
+    const openResult = await deleteTicket({ ticketId, admin });
+    expect(openResult.ok).toBe(false);
+
+    await setTicketStatus({ ticketId, status: "done", admin });
+    expect(await deleteTicket({ ticketId, admin, ip: "127.0.0.1" })).toEqual({
+      ok: true,
+    });
+
+    expect((await listTicketsForAdmin()).some((t) => t.id === ticketId)).toBe(
+      false,
+    );
+    expect(await listTicketsForStudent(studentId)).toEqual([]);
+    expect(await getSupportAttachment(attachmentId)).toBeNull();
+    for (const [table, column] of [
+      ["support_ticket_attachments", "ticket_id"],
+      ["support_ticket_messages", "ticket_id"],
+      ["support_ticket_status_events", "ticket_id"],
+      ["support_tickets", "id"],
+    ] as const) {
+      const row = await env.DB.prepare(
+        `SELECT COUNT(*) AS count FROM ${table} WHERE ${column} = ?`,
+      )
+        .bind(ticketId)
+        .first<{ count: number }>();
+      expect(Number(row?.count ?? 0)).toBe(0);
+    }
+    const oldAudits = await env.DB.prepare(
+      `SELECT COUNT(*) AS count FROM audit_logs
+       WHERE target_type = 'support_ticket' AND target_id = ?
+         AND action <> 'support_ticket.delete'`,
+    )
+      .bind(ticketId)
+      .first<{ count: number }>();
+    expect(Number(oldAudits?.count ?? 0)).toBe(0);
   });
 });

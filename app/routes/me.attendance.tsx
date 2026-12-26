@@ -33,6 +33,7 @@ import {
   Badge,
   Card,
   CardHeader,
+  MobileStatTable,
   Modal,
   PageHeader,
   Stat,
@@ -317,15 +318,21 @@ export default function StudentAttendance({
         </Toast>
       ) : null}
 
-      <Card className="mb-4" data-tour-id="punch-timeline">
+      <div className="flex flex-col gap-4">
+      {/* Phones lead with the punch buttons so the primary action is above
+          the fold; desktop keeps the timeline first. */}
+      <Card className="order-2 md:order-1" data-tour-id="punch-timeline">
         <CardHeader title="وضعیت حضور امروز" icon="clock" />
         <div className="p-4 sm:p-5">
           <TodayTimeline state={state} timeZone={timeZone} />
         </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2" data-tour-id="punch-actions">
-        <div className="rounded-2xl border border-ink-200 bg-card p-4 shadow-card">
+      <div
+        className="order-1 grid gap-3 sm:grid-cols-2 md:order-2"
+        data-tour-id="punch-actions"
+      >
+        <div className="rounded-2xl border border-ink-200 bg-card p-3.5 shadow-card sm:p-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cypress-50 text-cypress-700 ring-1 ring-inset ring-cypress-100">
               <Icon name="check-circle" className="h-[1.125rem] w-[1.125rem]" />
@@ -351,7 +358,7 @@ export default function StudentAttendance({
           </RippleButton>
         </div>
 
-        <div className="rounded-2xl border border-ink-200 bg-card p-4 shadow-card">
+        <div className="rounded-2xl border border-ink-200 bg-card p-3.5 shadow-card sm:p-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100">
               <Icon name="logout" className="h-[1.125rem] w-[1.125rem]" />
@@ -378,7 +385,29 @@ export default function StudentAttendance({
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-4">
+      <MobileStatTable
+        layout="grid"
+        className="order-3"
+        items={[
+          {
+            label: "ورود اول",
+            value: state.entry1 ? formatClockFa(state.entry1, timeZone) : "—",
+          },
+          {
+            label: "خروج اول",
+            value: state.exit1 ? formatClockFa(state.exit1, timeZone) : "—",
+          },
+          {
+            label: "ورود دوم",
+            value: state.entry2 ? formatClockFa(state.entry2, timeZone) : "—",
+          },
+          {
+            label: "خروج دوم",
+            value: state.exit2 ? formatClockFa(state.exit2, timeZone) : "—",
+          },
+        ]}
+      />
+      <div className="order-3 hidden grid-cols-4 gap-3 md:grid">
         <Stat
           label="ورود"
           value={state.entry1 ? formatClockFa(state.entry1, timeZone) : "—"}
@@ -402,6 +431,7 @@ export default function StudentAttendance({
           icon="logout"
           tone="amber"
         />
+      </div>
       </div>
 
       <Modal

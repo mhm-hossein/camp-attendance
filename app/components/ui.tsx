@@ -5,6 +5,7 @@
  */
 export { cn } from "./ui/cn";
 export { buttonClass, Button, LinkButton } from "./ui/button";
+export { BackButton } from "./ui/back-button";
 export type { Variant, Size } from "./ui/button";
 export { Card, CardHeader, MobileStatTable, Stat } from "./ui/card";
 export {

@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Link } from "react-router";
 import {
   DEFAULT_HALL,
   SEAT_HALLS,
@@ -302,7 +303,34 @@ export function SeatMapGrid({
             );
           }
 
+          const linkClass = cn(
+            className,
+            "hover:border-brand-400 hover:bg-brand-50/60",
+          );
+          const linkStyle = { gridRow: slot.row, gridColumn: slot.col };
+          const linkLabel = `صندلی ${toPersianDigits(slot.seatNo)} — ${cell.title ?? "رزرو"} — نمایش پروفایل عضو`;
           return href ? (
+            href.startsWith("/") ? (
+              <Link
+                key={slot.seatNo}
+                data-tone={cell.tone}
+                ref={
+                  isHighlighted
+                    ? (node) => {
+                        highlightRef.current = node;
+                      }
+                    : undefined
+                }
+                data-seat={slot.seatNo}
+                to={href}
+                style={linkStyle}
+                className={linkClass}
+                title={cell.title ? "نمایش پروفایل عضو" : undefined}
+                aria-label={linkLabel}
+              >
+                {body}
+              </Link>
+            ) : (
             <a
               key={slot.seatNo}
               data-tone={cell.tone}
@@ -315,16 +343,14 @@ export function SeatMapGrid({
               }
               data-seat={slot.seatNo}
               href={href}
-              style={{ gridRow: slot.row, gridColumn: slot.col }}
-              className={cn(
-                className,
-                "hover:border-brand-400 hover:bg-brand-50/60",
-              )}
+              style={linkStyle}
+              className={linkClass}
               title={cell.title ? "نمایش پروفایل عضو" : undefined}
-              aria-label={`صندلی ${toPersianDigits(slot.seatNo)} — ${cell.title ?? "رزرو"} — نمایش پروفایل عضو`}
+              aria-label={linkLabel}
             >
               {body}
             </a>
+            )
           ) : (
             <div
               key={slot.seatNo}

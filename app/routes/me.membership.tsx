@@ -672,6 +672,8 @@ export function MembershipPage({
       ) : null}
       <PageHeader
         title={hasMembershipRecord ? "تمدید عضویت" : "ثبت نام در کمپ"}
+        titleClassName="max-sm:text-[1.25rem] max-sm:leading-7"
+        inlineActions
         actions={
           membershipInfo ? (
             <Badge
@@ -683,6 +685,7 @@ export function MembershipPage({
                     : "slate"
               }
               dot
+              className="max-sm:gap-1 max-sm:px-1.5"
             >
               {membershipInfo.state === "active"
                 ? "عضویت فعال"
@@ -863,8 +866,10 @@ export function MembershipPage({
             <CardHeader
               title="انتخاب صندلی و بارگذاری رسید پرداخت"
               description="صندلی مورد نظر را انتخاب کنید، شماره صندلی و توضیحات را وارد کرده و تصویر رسید پرداخت را بارگذاری نمایید."
+              descriptionClassName="max-sm:hidden"
               icon="seat"
               action={<Badge tone="brand">مرحله ۱ از ۲</Badge>}
+              actionClassName="max-sm:hidden"
             />
             <form
               id="membership-form"

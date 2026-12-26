@@ -16,7 +16,7 @@ import {
   membershipStatusText,
 } from "~/shared/membership";
 import { TodayTimeline } from "~/components/attendance";
-import { LinkButton, Card, CardHeader, PageHeader, Stat, Badge, EmptyState, Toast, cn } from "~/components/ui";
+import { LinkButton, Card, CardHeader, MobileStatTable, PageHeader, Stat, Badge, EmptyState, Toast, cn } from "~/components/ui";
 import { Icon } from "~/components/icons";
 import { MembershipCard } from "~/components/membership-card";
 import { formatToman } from "~/lib/format";
@@ -146,45 +146,77 @@ export default function StudentDashboard({ loaderData }: Route.ComponentProps) {
         </div>
       </Card>
 
-      <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5" data-tour-id="member-stats">
-        <Stat label="صندلی" value={user.seatNo > 0 ? toPersianDigits(user.seatNo) : "—"} icon="seat" tone="brand" />
-        <Stat
-          label="تعداد پرداخت"
-          value={toPersianDigits(paymentCount)}
-          icon="card"
-          tone="sky"
-        />
-        <Stat
-          label="مجموع پرداخت‌ها"
-          value={formatToman(totalPaid)}
-          valueTitle={formatToman(totalPaid)}
-          icon="check-circle"
-          tone="green"
-        />
-        <Stat
-          label="آخرین پرداخت"
-          value={lastPayment ? formatToman(lastPayment.amount) : "-"}
-          valueTitle={lastPayment ? formatToman(lastPayment.amount) : undefined}
-          hint={lastPayment ? formatJalali(lastPayment.paidOn) : "بدون پرداخت"}
-          icon="calendar"
-          tone="amber"
-        />
-        <div className="min-[360px]:col-span-2 md:col-span-1">
-          <Stat
-            label="اعتبار عضویت"
-            value={
-              student?.membershipEnd
+      <div className="mb-4" data-tour-id="member-stats">
+        <MobileStatTable
+          layout="rows"
+          items={[
+            {
+              label: "صندلی",
+              value:
+                user.seatNo > 0 ? toPersianDigits(user.seatNo) : "—",
+            },
+            {
+              label: "تعداد پرداخت",
+              value: toPersianDigits(paymentCount),
+            },
+            {
+              label: "مجموع پرداخت‌ها",
+              value: formatToman(totalPaid),
+            },
+            {
+              label: "آخرین پرداخت",
+              value: lastPayment
+                ? formatToman(lastPayment.amount)
+                : "بدون پرداخت",
+            },
+            {
+              label: "اعتبار عضویت",
+              value: student?.membershipEnd
                 ? formatJalali(student.membershipEnd, "numeric")
-                : "—"
-            }
-            hint={membershipStatusText(
-              student?.membershipStart ?? null,
-              student?.membershipEnd ?? null,
-              today.date,
-            )}
-            icon="ticket"
-            tone={membershipInfo.state === "expired" ? "red" : "green"}
+                : "—",
+            },
+          ]}
+        />
+        <div className="hidden grid-cols-2 gap-3 sm:grid md:grid-cols-3 xl:grid-cols-5">
+          <Stat label="صندلی" value={user.seatNo > 0 ? toPersianDigits(user.seatNo) : "—"} icon="seat" tone="brand" />
+          <Stat
+            label="تعداد پرداخت"
+            value={toPersianDigits(paymentCount)}
+            icon="card"
+            tone="sky"
           />
+          <Stat
+            label="مجموع پرداخت‌ها"
+            value={formatToman(totalPaid)}
+            valueTitle={formatToman(totalPaid)}
+            icon="check-circle"
+            tone="green"
+          />
+          <Stat
+            label="آخرین پرداخت"
+            value={lastPayment ? formatToman(lastPayment.amount) : "-"}
+            valueTitle={lastPayment ? formatToman(lastPayment.amount) : undefined}
+            hint={lastPayment ? formatJalali(lastPayment.paidOn) : "بدون پرداخت"}
+            icon="calendar"
+            tone="amber"
+          />
+          <div>
+            <Stat
+              label="اعتبار عضویت"
+              value={
+                student?.membershipEnd
+                  ? formatJalali(student.membershipEnd, "numeric")
+                  : "—"
+              }
+              hint={membershipStatusText(
+                student?.membershipStart ?? null,
+                student?.membershipEnd ?? null,
+                today.date,
+              )}
+              icon="ticket"
+              tone={membershipInfo.state === "expired" ? "red" : "green"}
+            />
+          </div>
         </div>
       </div>
 
@@ -243,9 +275,9 @@ export default function StudentDashboard({ loaderData }: Route.ComponentProps) {
           </Card>
         )}
 
-        <Card className="lg:order-1" data-tour-id="member-quick">
+        <Card className="order-first lg:order-1" data-tour-id="member-quick">
           <CardHeader title="دسترسی سریع" icon="spark" />
-          <div className="grid grid-cols-2 gap-2 p-4">
+          <div className="grid grid-cols-3 gap-2 p-3 sm:p-4">
             {[
               {
                 to: "/me/attendance",
@@ -255,7 +287,7 @@ export default function StudentDashboard({ loaderData }: Route.ComponentProps) {
               },
               {
                 to: "/me/membership",
-                label: "ثبت نام / تمدید",
+                label: "تمدید عضویت",
                 icon: "ticket" as const,
                 tone: "bg-warning-50 text-warning-700 ring-warning-100",
               },
@@ -287,17 +319,17 @@ export default function StudentDashboard({ loaderData }: Route.ComponentProps) {
               <Link
                 key={item.to}
                 to={item.to}
-                className="group flex flex-col items-center gap-2 rounded-2xl border border-ink-200/80 bg-ink-50/50 px-2 py-4 text-center transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:bg-ink-50 hover:shadow-card"
+                className="group flex flex-col items-center gap-1.5 rounded-xl border border-ink-200/80 bg-ink-50/50 px-1.5 py-3 text-center transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:bg-ink-50 hover:shadow-card sm:gap-2 sm:rounded-2xl sm:px-2 sm:py-4"
               >
                 <span
                   className={cn(
-                    "flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset transition group-hover:scale-105",
+                    "flex h-9 w-9 items-center justify-center rounded-xl ring-1 ring-inset transition group-hover:scale-105 sm:h-10 sm:w-10",
                     item.tone,
                   )}
                 >
-                  <Icon name={item.icon} className="h-5 w-5" />
+                  <Icon name={item.icon} className="h-[1.125rem] w-[1.125rem] sm:h-5 sm:w-5" />
                 </span>
-                <span className="text-[0.6875rem] font-bold text-ink-700">
+                <span className="text-[0.625rem] font-bold leading-4 text-ink-700 sm:text-[0.6875rem]">
                   {item.label}
                 </span>
               </Link>

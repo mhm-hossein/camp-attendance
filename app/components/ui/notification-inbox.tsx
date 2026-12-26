@@ -276,7 +276,7 @@ export function NotificationInbox({
             aria-label="صندوق اعلان"
             dir="rtl"
             style={position ?? { position: "fixed", top: -9999, left: -9999 }}
-            className="fade-in z-dropdown flex max-h-[min(72dvh,26rem)] w-[min(21rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-ink-200 bg-popover text-popover-foreground shadow-pop"
+            className="fade-in z-dropdown flex max-h-[min(72dvh,26rem)] w-[min(17rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-ink-200 bg-popover text-popover-foreground shadow-pop sm:w-[min(21rem,calc(100vw-2rem))]"
           >
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-ink-200 px-3 py-2.5">
               <Tabs

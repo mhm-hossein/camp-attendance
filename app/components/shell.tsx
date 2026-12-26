@@ -90,12 +90,14 @@ export type NavItem = {
 function NavList({
   nav,
   onNavigate,
+  compact = false,
 }: {
   nav: NavItem[];
   onNavigate?: () => void;
+  compact?: boolean;
 }) {
   return (
-    <ul className="space-y-1">
+    <ul className={compact ? "space-y-0.5" : "space-y-1"}>
       {nav.map((item) => (
         <li key={item.to}>
           <NavLink
@@ -106,7 +108,10 @@ function NavList({
             data-tour-id={`nav${item.to.replaceAll("/", "-")}`}
             className={({ isActive }) =>
               cn(
-                "group flex h-11 items-center gap-2.5 rounded-lg px-3 text-[0.8125rem] transition-colors lg:h-10",
+                "group flex items-center rounded-lg transition-colors lg:h-10",
+                compact
+                  ? "h-10 gap-2 px-2.5 text-xs"
+                  : "h-11 gap-2.5 px-3 text-[0.8125rem]",
                 isActive
                   ? "sarv-nav-active font-bold"
                   : "font-medium text-navy-100/80 hover:bg-white/10 hover:text-white",
@@ -118,7 +123,8 @@ function NavList({
                 <Icon
                   name={item.icon}
                   className={cn(
-                    "h-[1.125rem] w-[1.125rem] shrink-0",
+                    "shrink-0",
+                    compact ? "h-4 w-4" : "h-[1.125rem] w-[1.125rem]",
                     isActive
                       ? "sarv-nav-icon"
                       : "text-navy-100/70 group-hover:text-white",
@@ -154,12 +160,12 @@ function DrawerNav({
   open,
   onClose,
   nav,
-  onHelp,
+  onSearch,
 }: {
   open: boolean;
   onClose: () => void;
   nav: NavItem[];
-  onHelp?: () => void;
+  onSearch?: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -228,52 +234,59 @@ function DrawerNav({
           aria-label="منوی اصلی"
           tabIndex={-1}
           onKeyDown={trapFocus}
-          className="drawer-in fixed inset-y-0 start-0 z-modal flex w-[min(320px,88vw)] flex-col overflow-hidden bg-navy pt-[env(safe-area-inset-top)] text-white shadow-modal outline-none"
+          className="drawer-in fixed inset-y-0 start-0 z-modal flex w-[min(14rem,64vw)] flex-col overflow-hidden bg-navy pt-[env(safe-area-inset-top)] text-white shadow-modal outline-none"
         >
           {/* Faded star lattice along the bottom half of the menu. */}
           <div
             aria-hidden="true"
             className="sarv-stars-fade pointer-events-none absolute inset-x-0 bottom-0 h-1/2"
           />
-          <div className="relative z-10 flex h-16 items-center justify-between gap-2 border-b border-white/10 px-4">
+          <div className="relative z-10 flex h-14 items-center justify-between gap-2 border-b border-white/10 px-3">
             <Link
               to="/"
               onClick={onClose}
-              className="min-w-0"
               aria-label="صفحه اصلی"
+              title="صفحه اصلی"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
-              <BrandLogo compact light imgClassName="h-12" />
+              <Icon name="home" className="h-4 w-4" />
             </Link>
             <button
               ref={closeRef}
               type="button"
               onClick={onClose}
               aria-label="بستن منو"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
-              <Icon name="x" className="h-4 w-4" />
+              <Icon name="x" className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <nav
             aria-label="منوی اصلی"
-            className="relative z-10 mt-4 flex-1 overflow-y-auto px-3 pb-4"
+            className={cn(
+              "relative z-10 mt-2.5 flex-1 overflow-y-auto px-2",
+              onSearch
+                ? "pb-3"
+                : "pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+            )}
           >
-            <NavList nav={nav} onNavigate={onClose} />
+            <NavList nav={nav} onNavigate={onClose} compact />
           </nav>
 
-          {onHelp ? (
-            <div className="relative z-10 border-t border-white/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {onSearch ? (
+            <div className="relative z-10 shrink-0 border-t border-white/10 px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
-                onClick={onHelp}
-                className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-1 text-[0.8125rem] font-medium text-navy-100 transition-colors hover:bg-white/10 hover:text-white"
+                onClick={() => {
+                  onClose();
+                  onSearch();
+                }}
+                aria-label="جستجوی سریع"
+                title="جستجوی سریع"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
               >
-                <Icon
-                  name="info"
-                  className="h-[1.125rem] w-[1.125rem] shrink-0 text-navy-100/70"
-                />
-                راهنمای پنل
+                <Icon name="search" className="h-4 w-4" />
               </button>
             </div>
           ) : null}
@@ -295,6 +308,7 @@ export function PortalShell({
   date,
   notifications = [],
   notificationKey,
+  onQuickSearch,
   children,
 }: {
   user: SessionUser;
@@ -303,6 +317,8 @@ export function PortalShell({
   date?: string;
   notifications?: AppNotification[];
   notificationKey?: string;
+  /** Opens the admin command palette from the mobile drawer. */
+  onQuickSearch?: () => void;
   children: ReactNode;
 }) {
   const isAdmin = user.role === "admin";
@@ -368,13 +384,8 @@ export function PortalShell({
               <Icon name="menu" className="h-5 w-5" />
             </button>
 
-            <Link
-              to="/"
-              aria-label="صفحه اصلی"
-              className="shrink-0 rounded-lg lg:hidden"
-            >
-              <BrandLogo compact imgClassName="h-10 sm:h-12" />
-            </Link>
+            {/* The mobile header keeps the date and account controls; the
+                sidebar/drawer carry the brand instead of crowding the bar. */}
 
             {/* Panel header: today's date on top, the active panel below. */}
             <div className="hidden min-w-0 flex-1 lg:block">
@@ -436,7 +447,7 @@ export function PortalShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1720px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1720px] flex-1 px-4 pt-4 pb-8 sm:px-6 sm:py-6 lg:px-8">
           {children}
         </main>
       </div>
@@ -445,14 +456,7 @@ export function PortalShell({
         open={drawerOpen}
         onClose={closeDrawer}
         nav={nav}
-        onHelp={
-          onboarding
-            ? () => {
-                setDrawerOpen(false);
-                onboarding.start();
-              }
-            : undefined
-        }
+        onSearch={onQuickSearch}
       />
     </div>
   );

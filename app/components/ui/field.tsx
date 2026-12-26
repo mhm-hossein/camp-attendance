@@ -17,6 +17,7 @@ export function Field({
   htmlFor,
   error,
   hint,
+  hintClassName,
   required,
   children,
   className,
@@ -25,6 +26,8 @@ export function Field({
   htmlFor?: string;
   error?: string;
   hint?: string;
+  /** Allows callers to hide the helper text on compact screens. */
+  hintClassName?: string;
   required?: boolean;
   children: ReactNode;
   className?: string;
@@ -96,7 +99,10 @@ export function Field({
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-[0.6875rem] text-ink-500">
+        <p
+          id={hintId}
+          className={cn("text-[0.6875rem] text-ink-500", hintClassName)}
+        >
           {hint}
         </p>
       ) : null}

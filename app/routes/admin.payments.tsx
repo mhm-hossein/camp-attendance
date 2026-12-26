@@ -36,6 +36,7 @@ import {
   Modal,
   PageHeader,
   Combobox,
+  MobileStatTable,
   Stat,
   Textarea,
   Toast,
@@ -146,6 +147,11 @@ export default function AdminPayments({
     loaderData;
   const [params] = useSearchParams();
   const [open, setOpen] = useState(false);
+  const dateFilterCount = [filters.from, filters.to].filter(Boolean).length;
+  const [filtersOpen, setFiltersOpen] = useState(() => dateFilterCount > 0);
+  const hasActiveFilters = Boolean(
+    filters.q || filters.from || filters.to || filters.studentId,
+  );
 
   const queryFor = (updates: Record<string, string | number | undefined>) => {
     const next = new URLSearchParams(params);
@@ -166,7 +172,8 @@ export default function AdminPayments({
             <FillButton asChild variant="outline" size="md">
               <Link to="/admin/reports?tab=payments">
                 <Icon name="download" className="h-4 w-4" />
-                خروجی گزارش پرداخت
+                <span className="sm:hidden">خروجی گزارش</span>
+                <span className="max-sm:hidden">خروجی گزارش پرداخت</span>
               </Link>
             </FillButton>
             <RippleButton
@@ -195,19 +202,30 @@ export default function AdminPayments({
         </Toast>
       ) : null}
 
-      <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-        <Stat
-          label="مجموع پرداخت‌ها"
-          value={formatToman(sum)}
-          icon="card"
-          tone="green"
+      <div className="mb-4">
+        <MobileStatTable
+          layout="grid"
+          items={[
+            { label: "مجموع پرداخت‌ها", value: formatToman(sum) },
+            { label: "تعداد رکورد", value: toPersianDigits(total) },
+          ]}
         />
-        <Stat
-          label="تعداد رکورد"
-          value={toPersianDigits(total)}
-          icon="list"
-          tone="sky"
-        />
+        <div className="hidden gap-3 sm:grid sm:grid-cols-2">
+          <Stat
+            inline
+            label="مجموع پرداخت‌ها"
+            value={formatToman(sum)}
+            icon="card"
+            tone="green"
+          />
+          <Stat
+            inline
+            label="تعداد رکورد"
+            value={toPersianDigits(total)}
+            icon="list"
+            tone="sky"
+          />
+        </div>
       </div>
 
       <Card className="mb-4 overflow-hidden">
@@ -235,28 +253,54 @@ export default function AdminPayments({
               />
             </div>
           </Field>
-          <Field label="از تاریخ" className="min-w-0 sm:w-44">
-            <FilterDate
-              name="from"
-              initial={filters.from}
-              today={today}
-              placeholder="بدون محدودیت"
-            />
-          </Field>
-          <Field label="تا تاریخ" className="min-w-0 sm:w-44">
-            <FilterDate
-              name="to"
-              initial={filters.to}
-              today={today}
-              placeholder="بدون محدودیت"
-            />
-          </Field>
+          <div
+            id="payments-filter-dates"
+            className={
+              "col-span-2 grid grid-cols-2 items-end gap-2 sm:contents" +
+              (filtersOpen ? "" : " max-sm:hidden")
+            }
+          >
+            <Field label="از تاریخ" className="min-w-0 sm:w-44">
+              <FilterDate
+                name="from"
+                initial={filters.from}
+                today={today}
+                placeholder="بدون محدودیت"
+              />
+            </Field>
+            <Field label="تا تاریخ" className="min-w-0 sm:w-44">
+              <FilterDate
+                name="to"
+                initial={filters.to}
+                today={today}
+                placeholder="بدون محدودیت"
+              />
+            </Field>
+          </div>
           {filters.studentId ? (
             <input type="hidden" name="studentId" value={filters.studentId} />
           ) : null}
           <div className="col-span-2 flex items-center gap-2 sm:col-auto">
-            <Button type="submit" icon="search" className="flex-1 sm:flex-none">
-              اعمال فیلتر
+            <Button
+              type="submit"
+              icon="search"
+              className="flex-1 whitespace-nowrap sm:flex-none"
+            >
+              <span className="sm:hidden">اعمال</span>
+              <span className="max-sm:hidden">اعمال فیلتر</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1 sm:hidden"
+              aria-expanded={filtersOpen}
+              aria-controls="payments-filter-dates"
+              onClick={() => setFiltersOpen((value) => !value)}
+            >
+              {filtersOpen ? "بستن" : "تاریخ"}
+              {!filtersOpen && dateFilterCount > 0
+                ? ` (${toPersianDigits(dateFilterCount)})`
+                : ""}
             </Button>
             <Link
               to={
@@ -266,19 +310,33 @@ export default function AdminPayments({
               }
               className={buttonClass({
                 variant: "ghost",
-                className: "flex-1 sm:flex-none",
+                className: "flex-1 sm:flex-none max-sm:hidden",
               })}
             >
               پاک‌سازی
             </Link>
           </div>
+          {hasActiveFilters ? (
+            <div className="col-span-2 sm:hidden">
+              <Link
+                to={
+                  filters.studentId
+                    ? `/admin/payments?studentId=${filters.studentId}`
+                    : "/admin/payments"
+                }
+                className="text-[0.6875rem] font-bold text-brand-700 hover:underline"
+              >
+                پاک‌سازی فیلترها و جستجو
+              </Link>
+            </div>
+          ) : null}
         </form>
       </Card>
 
       <Card className="overflow-hidden" data-tour-id="payments-list">
         <CardHeader
           title="فهرست پرداخت‌ها"
-          description={filters.studentId ? "فیلترشده برای یک عضو" : "همه اعضا"}
+          description={filters.studentId ? "فیلترشده برای یک عضو" : undefined}
           icon="card"
           action={
             filters.studentId ? (
@@ -303,61 +361,109 @@ export default function AdminPayments({
             }
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] border-separate border-spacing-0 text-sm">
-              <thead>
-                <tr className="bg-ink-50/80 text-[0.6875rem] text-ink-500">
-                  <th className="border-b border-ink-200 px-3 py-2.5 text-right font-semibold">
-                    عضو
-                  </th>
-                  <th className="border-b border-ink-200 px-3 py-2.5 text-center font-semibold">
-                    صندلی
-                  </th>
-                  <th className="border-b border-ink-200 px-3 py-2.5 text-center font-semibold">
-                    مبلغ
-                  </th>
-                  <th className="border-b border-ink-200 px-3 py-2.5 text-center font-semibold">
-                    تاریخ
-                  </th>
-                  <th className="border-b border-ink-200 px-3 py-2.5 text-right font-semibold">
-                    توضیحات
-                  </th>
-                  <th className="border-b border-ink-200 px-3 py-2.5 text-center font-semibold">
-                    عملیات
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className="odd:bg-card even:bg-ink-50/40">
-                    <td className="border-b border-ink-100 px-3 py-2.5">
+          <>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[40rem] border-separate border-spacing-0 text-sm">
+                <thead>
+                  <tr className="bg-ink-50/80 text-[0.6875rem] text-ink-500">
+                    <th className="border-b border-ink-200 px-3 py-2.5 text-right font-semibold">
+                      عضو
+                    </th>
+                    <th className="border-b border-ink-200 px-3 py-2.5 text-center font-semibold">
+                      صندلی
+                    </th>
+                    <th className="border-b border-ink-200 px-3 py-2.5 text-center font-semibold">
+                      مبلغ
+                    </th>
+                    <th className="border-b border-ink-200 px-3 py-2.5 text-center font-semibold">
+                      تاریخ
+                    </th>
+                    <th className="border-b border-ink-200 px-3 py-2.5 text-right font-semibold">
+                      توضیحات
+                    </th>
+                    <th className="border-b border-ink-200 px-3 py-2.5 text-center font-semibold">
+                      عملیات
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.id} className="odd:bg-card even:bg-ink-50/40">
+                      <td className="border-b border-ink-100 px-3 py-2.5">
+                        <Link
+                          to={`/admin/students/${row.studentId}`}
+                          className="text-sm font-bold text-ink-900 hover:text-brand-700"
+                        >
+                          {row.firstName} {row.lastName}
+                        </Link>
+                      </td>
+                      <td className="border-b border-ink-100 px-3 py-2.5 text-center">
+                        <Badge tone="brand" className="text-xs!">
+                          {toPersianDigits(row.seatNo)}
+                        </Badge>
+                      </td>
+                      <td className="border-b border-ink-100 px-3 py-2.5 text-center text-sm font-bold text-success-700">
+                        {formatToman(row.amount)}
+                      </td>
+                      <td className="border-b border-ink-100 px-3 py-2.5 text-center text-xs text-ink-600">
+                        {formatJalali(row.paidOn)}
+                      </td>
+                      <td className="max-w-56 truncate border-b border-ink-100 px-3 py-2.5 text-xs text-ink-500">
+                        {row.note ?? "—"}
+                      </td>
+                      <td className="border-b border-ink-100 px-3 py-2.5">
+                        <PaymentRowActions row={row} today={today} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className="divide-y divide-ink-300 md:hidden">
+              {rows.map((row) => (
+                <li key={row.id} className="px-3.5 py-3">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
                       <Link
                         to={`/admin/students/${row.studentId}`}
-                        className="text-xs font-bold text-ink-900 hover:text-brand-700"
+                        className="min-w-0 truncate text-sm font-bold text-ink-900 hover:text-brand-700"
                       >
                         {row.firstName} {row.lastName}
                       </Link>
-                    </td>
-                    <td className="border-b border-ink-100 px-3 py-2.5 text-center">
-                      <Badge tone="brand">{toPersianDigits(row.seatNo)}</Badge>
-                    </td>
-                    <td className="border-b border-ink-100 px-3 py-2.5 text-center text-xs font-bold text-success-700">
-                      {formatToman(row.amount)}
-                    </td>
-                    <td className="border-b border-ink-100 px-3 py-2.5 text-center text-[0.6875rem] text-ink-600">
-                      {formatJalali(row.paidOn)}
-                    </td>
-                    <td className="max-w-56 truncate border-b border-ink-100 px-3 py-2.5 text-[0.6875rem] text-ink-500">
-                      {row.note ?? "—"}
-                    </td>
-                    <td className="border-b border-ink-100 px-3 py-2.5">
-                      <PaymentRowActions row={row} today={today} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      <Badge
+                        tone={row.seatNo > 0 ? "brand" : "slate"}
+                        className="shrink-0"
+                      >
+                        {row.seatNo > 0
+                          ? `صندلی ${toPersianDigits(row.seatNo)}`
+                          : "بدون صندلی"}
+                      </Badge>
+                    </div>
+                    <PaymentRowActions row={row} today={today} />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-ink-50 px-3 py-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="shrink-0 whitespace-nowrap text-xs font-bold text-success-700">
+                        {formatToman(row.amount)}
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap text-[0.625rem] text-ink-500">
+                        {formatJalali(row.paidOn)}
+                      </span>
+                    </div>
+                    {row.note ? (
+                      <span
+                        title={row.note}
+                        className="min-w-0 max-w-[42%] truncate text-end text-[0.6875rem] text-ink-500"
+                      >
+                        {row.note}
+                      </span>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </Card>
 

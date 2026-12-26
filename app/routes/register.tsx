@@ -196,10 +196,11 @@ export default function RegisterPage({ loaderData }: Route.ComponentProps) {
       <div className="mb-3 flex justify-start">
         <Link
           to="/"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-ink-200 bg-card px-3 text-xs font-semibold text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900"
+          aria-label="بازگشت به صفحه اصلی"
+          title="بازگشت به صفحه اصلی"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink-200 bg-card text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50 hover:text-ink-900"
         >
           <Icon name="arrow-right" className="h-3.5 w-3.5" />
-          بازگشت به صفحه اصلی
         </Link>
       </div>
 

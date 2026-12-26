@@ -54,15 +54,7 @@ export function StudentForm({
           card falls back to a single field column while it is narrow. */}
       <div className="grid gap-3 lg:grid-cols-2">
         <Card className="min-w-0 overflow-hidden">
-          <CardHeader
-            title="اطلاعات هویتی"
-            description={
-              mode === "create"
-                ? "نام کاربری و رمز اولیه اعضا همان کد ملی خواهد بود."
-                : ""
-            }
-            icon="user"
-          />
+          <CardHeader title="اطلاعات هویتی" icon="user" />
           {/* Fields sit in two equal columns on phones (at least two boxes per
             row); an odd last field spans the full row instead of leaving a
             hole. lg stacks the cards single-column, so the span is skipped
@@ -105,7 +97,6 @@ export function StudentForm({
                 htmlFor="nationalId"
                 required
                 error={fieldErrors?.nationalId}
-                hint="۱۰ رقم، بدون خط تیره. عدد فارسی هم پذیرفته می‌شود."
               >
                 <NumericInput
                   id="nationalId"
@@ -122,7 +113,6 @@ export function StudentForm({
               label="شماره تماس"
               htmlFor="phone"
               error={fieldErrors?.phone}
-              hint="اختیاری، با ۰۹ شروع شود."
             >
               <NumericInput
                 id="phone"
@@ -170,7 +160,6 @@ export function StudentForm({
               htmlFor="seatNo"
               required
               error={fieldErrors?.seatNo}
-              hint="بین اعضای فعال باید یکتا باشد."
             >
               <NumericInput
                 id="seatNo"

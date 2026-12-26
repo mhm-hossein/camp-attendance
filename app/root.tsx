@@ -108,9 +108,22 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <p className="mt-3 text-sm leading-7 text-ink-500">{message}</p>
         <Link
           to="/"
-          className="mt-6 inline-flex h-11 items-center justify-center rounded-[10px] bg-brand-700 px-6 text-sm font-bold text-white transition-colors hover:bg-brand-800"
+          aria-label="بازگشت به صفحه اصلی"
+          title="بازگشت به صفحه اصلی"
+          className="mt-6 inline-flex h-11 w-11 items-center justify-center rounded-[10px] bg-brand-700 text-white transition-colors hover:bg-brand-800"
         >
-          بازگشت به صفحه اصلی
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M4 12h16M9.5 6.5 4 12l5.5 5.5" />
+          </svg>
         </Link>
       </div>
     </main>

@@ -34,6 +34,7 @@ export {
   getAdminAttendanceForStudent,
   countStudentAttendance,
   getStudentHistory,
+  getStudentAverageAttendanceMinutes,
   getDashboardStats,
   getDailyEntrantTrend,
 } from "./attendance/queries";

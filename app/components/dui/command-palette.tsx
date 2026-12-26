@@ -539,9 +539,10 @@ export const CommandPalette = React.forwardRef<
           className="h-full min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground"
         />
         {/* Esc only does something with a search to clear, a page to leave,
-              or an onEscape to call, so the cap shows only then. */}
+              or an onEscape to call, so the cap shows only then. Phones have
+              no Esc key, so the keyboard cap stays hidden there. */}
         {(onEscape || query || path.length > 0) && (
-          <span aria-hidden className="shrink-0">
+          <span aria-hidden className="hidden shrink-0 sm:inline">
             <Key>Esc</Key>
           </span>
         )}

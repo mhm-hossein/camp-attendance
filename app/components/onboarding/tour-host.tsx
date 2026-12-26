@@ -19,9 +19,10 @@ type Hole = { top: number; left: number; width: number; height: number };
 type TipPosition = {
   top: number;
   left: number;
-  placement: "top" | "bottom";
+  placement: "top" | "bottom" | "left" | "right";
   arrowX: number;
   showArrow: boolean;
+  maxHeight?: number;
 };
 
 const TIP_WIDTH = 380;
@@ -107,10 +108,34 @@ export function TourHost({
     let lockTimer = 0;
     let menuTimer = 0;
     let unlocked = true;
+    let revealedSection = false;
     const previousOverflow = document.body.style.overflow;
     const startedAt = performance.now();
     const selector = `[data-tour-id="${step.target}"]`;
-    const find = () => document.querySelector<HTMLElement>(selector);
+    // Some targets exist twice (desktop sidebar + mobile drawer) or sit inside
+    // a closed mobile accordion; only a laid-out node counts as a target.
+    const find = () => {
+      for (const node of document.querySelectorAll<HTMLElement>(selector)) {
+        const box = node.getBoundingClientRect();
+        if (box.width > 0 && box.height > 0) return node;
+      }
+      return null;
+    };
+
+    // Open the matching mobile accordion section (settings pages) before
+    // giving up on a hidden target.
+    const revealHiddenSection = () => {
+      if (revealedSection) return;
+      const hiddenNode = document.querySelector<HTMLElement>(selector);
+      const holder = hiddenNode?.closest<HTMLElement>("[data-mobile-section]");
+      if (!holder || !hiddenNode?.id) return;
+      const opener = document.querySelector<HTMLButtonElement>(
+        `button[aria-controls="${hiddenNode.id}"]`,
+      );
+      if (!opener) return;
+      revealedSection = true;
+      opener.click();
+    };
 
     const updateRect = () => {
       const node = find();
@@ -133,6 +158,7 @@ export function TourHost({
       if (cancelled) return;
       const node = find();
       if (!node) {
+        revealHiddenSection();
         if (performance.now() - startedAt > 4500) {
           // Optional steps quietly move on instead of blocking the tour.
           if (step.optional && autoSkipped.current !== step.id) {
@@ -203,11 +229,6 @@ export function TourHost({
     const tipEl = tipRef.current;
     if (!tipEl || viewport.width === 0) return;
 
-    if (viewport.width < 640) {
-      setTip(null);
-      return;
-    }
-
     const pad = step.padding ?? 10;
     const hole: Hole = {
       top: rect.top - pad,
@@ -215,34 +236,97 @@ export function TourHost({
       width: rect.width + pad * 2,
       height: rect.height + pad * 2,
     };
+
+    // On phones the tooltip is a compact sheet placed in whichever free band
+    // (above or below the spotlight) is larger, with its own internal scroll.
+    // This keeps the navigation buttons visible even on very short screens.
+    if (viewport.width < 640) {
+      const margin = 12;
+      const gap = 10;
+      const spaceBelow =
+        viewport.height - (hole.top + hole.height) - gap - margin;
+      const spaceAbove = hole.top - gap - margin;
+      let placement: "top" | "bottom";
+      if (step.placement === "top" && spaceAbove >= 140) placement = "top";
+      else if (step.placement === "bottom" && spaceBelow >= 140)
+        placement = "bottom";
+      else placement = spaceBelow >= spaceAbove ? "bottom" : "top";
+      const available = placement === "bottom" ? spaceBelow : spaceAbove;
+      const maxHeight = Math.max(
+        140,
+        Math.min(available, viewport.height - margin * 2),
+      );
+      let top: number;
+      if (placement === "bottom") {
+        top = hole.top + hole.height + gap;
+        top = Math.min(top, viewport.height - margin - maxHeight);
+        top = Math.max(margin, top);
+      } else {
+        top = hole.top - gap - maxHeight;
+        top = Math.max(margin, top);
+      }
+      setTip({
+        top: Math.round(top),
+        left: margin,
+        placement,
+        arrowX: 0,
+        showArrow: false,
+        maxHeight: Math.round(maxHeight),
+      });
+      return;
+    }
+
     const tipHeight = tipEl.offsetHeight;
     const width = Math.min(TIP_WIDTH, viewport.width - 32);
     const spaceBelow = viewport.height - (hole.top + hole.height);
     const spaceAbove = hole.top;
+    const fitsBelow = spaceBelow >= tipHeight + GAP + 12;
+    const fitsAbove = spaceAbove >= tipHeight + GAP + 12;
 
-    let placement: "top" | "bottom";
-    if (step.placement === "top") placement = "top";
-    else if (step.placement === "bottom") placement = "bottom";
-    else
-      placement =
-        spaceBelow >= tipHeight + GAP + 12 || spaceBelow >= spaceAbove
-          ? "bottom"
-          : "top";
+    let placement: "top" | "bottom" | "left" | "right";
+    if (step.placement === "top" && fitsAbove) placement = "top";
+    else if (step.placement === "bottom" && fitsBelow) placement = "bottom";
+    else if (fitsBelow || fitsAbove) {
+      placement = spaceBelow >= spaceAbove ? "bottom" : "top";
+    } else {
+      // Short landscape screens may have no vertical room; use the side.
+      const spaceRight = viewport.width - (hole.left + hole.width) - GAP - 12;
+      const spaceLeft = hole.left - GAP - 12;
+      if (Math.max(spaceRight, spaceLeft) >= width) {
+        placement = spaceRight >= spaceLeft ? "right" : "left";
+      } else {
+        placement = spaceBelow >= spaceAbove ? "bottom" : "top";
+      }
+    }
 
-    let top =
-      placement === "bottom"
-        ? hole.top + hole.height + GAP
-        : hole.top - tipHeight - GAP;
-    const unclampedTop = top;
-    top = clamp(top, 12, Math.max(12, viewport.height - tipHeight - 12));
+    const maxTop = Math.max(12, viewport.height - tipHeight - 12);
+    let top: number;
+    let left: number;
+    let unclampedTop: number;
+    if (placement === "left" || placement === "right") {
+      left =
+        placement === "right"
+          ? hole.left + hole.width + GAP
+          : hole.left - width - GAP;
+      left = clamp(left, 12, Math.max(12, viewport.width - width - 12));
+      unclampedTop = hole.top + hole.height / 2 - tipHeight / 2;
+      top = clamp(unclampedTop, 12, maxTop);
+    } else {
+      unclampedTop =
+        placement === "bottom"
+          ? hole.top + hole.height + GAP
+          : hole.top - tipHeight - GAP;
+      top = clamp(unclampedTop, 12, maxTop);
+      left = clamp(
+        hole.left + hole.width / 2 - width / 2,
+        12,
+        Math.max(12, viewport.width - width - 12),
+      );
+    }
 
-    const left = clamp(
-      hole.left + hole.width / 2 - width / 2,
-      12,
-      Math.max(12, viewport.width - width - 12),
-    );
-
-    const showArrow = Math.abs(top - unclampedTop) < 4;
+    const showArrow =
+      (placement === "top" || placement === "bottom") &&
+      Math.abs(top - unclampedTop) < 4;
     const arrowX = clamp(
       hole.left + hole.width / 2 - left,
       24,
@@ -343,7 +427,11 @@ export function TourHost({
   const tipWidth =
     viewport.width > 0 ? Math.min(TIP_WIDTH, viewport.width - 32) : TIP_WIDTH;
   const tipStyle: CSSProperties = isMobile
-    ? {}
+    ? {
+        top: tip ? tip.top : -9999,
+        maxHeight: tip?.maxHeight,
+        opacity: tip ? 1 : 0,
+      }
     : {
         width: tipWidth,
         top: tip ? tip.top : -9999,
@@ -410,7 +498,7 @@ export function TourHost({
               tabIndex={-1}
               role="alertdialog"
               aria-label="بخش در دسترس نیست"
-              className="tour-tip-in w-full max-w-sm rounded-2xl border border-ink-200 bg-white p-5 text-center shadow-2xl outline-none"
+              className="tour-tip-in max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-ink-200 bg-white p-5 text-center shadow-2xl outline-none"
             >
               <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-warning-50 text-warning-700">
                 <Icon name="warning" className="h-5 w-5" />
@@ -452,10 +540,10 @@ export function TourHost({
             aria-live="polite"
             style={tipStyle}
             className={cn(
-              "tour-tip-in fixed z-tooltip flex flex-col overflow-visible rounded-xl border border-ink-200 bg-popover p-4 text-start text-popover-foreground shadow-modal outline-none",
+              "tour-tip-in fixed z-tooltip flex flex-col overflow-visible rounded-xl border border-ink-200 bg-popover p-3 text-start text-popover-foreground shadow-modal outline-none sm:p-4",
               isMobile
-                ? "inset-x-3 bottom-3 max-h-[64vh] overflow-y-auto"
-                : "max-h-[calc(100vh-24px)] overflow-y-auto",
+                ? "inset-x-3 max-h-[calc(100dvh-1.5rem)]"
+                : "max-h-[calc(100vh-24px)]",
             )}
           >
             {!isMobile && tip?.showArrow ? (
@@ -471,10 +559,13 @@ export function TourHost({
               />
             ) : null}
 
-            <div className="mb-3 flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100">
-                  <Icon name={step.icon ?? "info"} className="h-4.5 w-4.5" />
+            <div className="mb-2 flex shrink-0 items-start justify-between gap-3 sm:mb-3">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100 sm:h-9 sm:w-9">
+                  <Icon
+                    name={step.icon ?? "info"}
+                    className="h-4 w-4 sm:h-4.5 sm:w-4.5"
+                  />
                 </span>
                 <div className="min-w-0">
                   <p className="text-[0.625rem] font-bold text-brand-700 dark:text-brand-300">
@@ -496,63 +587,67 @@ export function TourHost({
               </button>
             </div>
 
-            <h2 className="text-sm font-extrabold leading-6 text-ink-900">
-              {step.title}
-            </h2>
-            <p className="mt-1.5 whitespace-pre-line text-xs leading-6 text-ink-500">
-              {step.body}
-            </p>
-
-            {step.hint ? (
-              <p className="mt-2.5 flex items-start gap-1.5 rounded-lg bg-brand-50 px-2.5 py-2 text-[0.6875rem] leading-5 text-brand-800">
-                <Icon name="info" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {step.hint}
+            <div className="min-h-0 flex-1 overflow-y-auto pe-0.5">
+              <h2 className="text-[0.8125rem] font-extrabold leading-5 text-ink-900 sm:text-sm sm:leading-6">
+                {step.title}
+              </h2>
+              <p className="mt-1 whitespace-pre-line text-[0.6875rem] leading-5 text-ink-500 sm:mt-1.5 sm:text-xs sm:leading-6">
+                {step.body}
               </p>
-            ) : null}
 
-            <div
-              role="progressbar"
-              aria-label="پیشرفت راهنما"
-              aria-valuemin={1}
-              aria-valuemax={Math.max(1, total)}
-              aria-valuenow={index + 1}
-              className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-100"
-            >
-              <div
-                className="h-full rounded-full bg-cypress-600 transition-all duration-500"
-                style={{ width: `${progress}%` }}
-              />
+              {step.hint ? (
+                <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1.5 text-[0.625rem] leading-4 text-brand-800 sm:mt-2.5 sm:py-2 sm:text-[0.6875rem] sm:leading-5">
+                  <Icon name="info" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  {step.hint}
+                </p>
+              ) : null}
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="shrink-0 text-[0.625rem] font-semibold text-ink-500 transition hover:text-ink-700"
+            <div className="mt-2 shrink-0 sm:mt-3">
+              <div
+                role="progressbar"
+                aria-label="پیشرفت راهنما"
+                aria-valuemin={1}
+                aria-valuemax={Math.max(1, total)}
+                aria-valuenow={index + 1}
+                className="h-1.5 overflow-hidden rounded-full bg-ink-100"
               >
-                رد کردن تور
-              </button>
-              <div className="flex items-center gap-1.5">
+                <div
+                  className="h-full rounded-full bg-cypress-600 transition-all duration-500"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+
+              <div className="mt-2 flex items-center justify-between gap-2 sm:mt-3">
                 <button
                   type="button"
-                  onClick={onPrev}
-                  disabled={index === 0}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-ink-300 bg-white px-3 text-[0.6875rem] font-bold text-ink-700 transition hover:border-brand-400 hover:text-brand-700 disabled:pointer-events-none disabled:opacity-40"
+                  onClick={onClose}
+                  className="shrink-0 text-[0.625rem] font-semibold text-ink-500 transition hover:text-ink-700"
                 >
-                  <Icon name="chevron-right" className="h-3.5 w-3.5" />
-                  قبلی
+                  رد کردن تور
                 </button>
-                <button
-                  type="button"
-                  onClick={onNext}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 text-[0.6875rem] font-bold text-white shadow-sm shadow-brand-600/20 transition hover:bg-brand-800"
-                >
-                  {isLast ? "پایان تور" : "بعدی"}
-                  <Icon
-                    name={isLast ? "check" : "chevron-left"}
-                    className="h-3.5 w-3.5"
-                  />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onPrev}
+                    disabled={index === 0}
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-ink-300 bg-white px-2.5 text-[0.625rem] font-bold text-ink-700 transition hover:border-brand-400 hover:text-brand-700 disabled:pointer-events-none disabled:opacity-40 sm:h-9 sm:px-3 sm:text-[0.6875rem]"
+                  >
+                    <Icon name="chevron-right" className="h-3.5 w-3.5" />
+                    قبلی
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand-700 px-3 text-[0.625rem] font-bold text-white shadow-sm shadow-brand-600/20 transition hover:bg-brand-800 sm:h-9 sm:px-3.5 sm:text-[0.6875rem]"
+                  >
+                    {isLast ? "پایان تور" : "بعدی"}
+                    <Icon
+                      name={isLast ? "check" : "chevron-left"}
+                      className="h-3.5 w-3.5"
+                    />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -6,7 +6,7 @@ import { getSettings } from "~/.server/services/settings";
 import { formatJalali, todayLocalDate } from "~/shared/date";
 import { toPersianDigits } from "~/shared/persian";
 import { formatToman } from "~/lib/format";
-import { Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader, Stat } from "~/components/ui";
+import { Badge, Card, CardHeader, EmptyState, LinkButton, MobileStatTable, PageHeader, Stat } from "~/components/ui";
 import { FillButton } from "~/components/animations";
 import { Icon } from "~/components/icons";
 
@@ -44,20 +44,28 @@ export default function StudentPayments({ loaderData }: Route.ComponentProps) {
         }
       />
 
-      <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3">
-        <Stat
-          label="مجموع پرداخت‌ها"
-          value={formatToman(total)}
-          icon="card"
-          tone="green"
+      <div className="mb-4">
+        <MobileStatTable
+          layout="rows"
+          items={[
+            { label: "مجموع پرداخت‌ها", value: formatToman(total) },
+            { label: "تعداد پرداخت", value: toPersianDigits(payments.length) },
+            { label: "سال جاری", value: formatToman(thisYear) },
+          ]}
         />
-        <Stat
-          label="تعداد پرداخت"
-          value={toPersianDigits(payments.length)}
-          icon="list"
-          tone="sky"
-        />
-        <div className="min-[360px]:col-span-2 sm:col-span-1">
+        <div className="hidden gap-3 sm:grid sm:grid-cols-3">
+          <Stat
+            label="مجموع پرداخت‌ها"
+            value={formatToman(total)}
+            icon="card"
+            tone="green"
+          />
+          <Stat
+            label="تعداد پرداخت"
+            value={toPersianDigits(payments.length)}
+            icon="list"
+            tone="sky"
+          />
           <Stat
             label="سال جاری"
             value={formatToman(thisYear)}

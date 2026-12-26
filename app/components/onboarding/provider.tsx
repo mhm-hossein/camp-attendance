@@ -67,13 +67,28 @@ export function OnboardingProvider({
   const [phase, setPhase] = useState<"idle" | "welcome" | "tour">("idle");
   const [mode, setMode] = useState<"main" | "secondary">("main");
   const [index, setIndex] = useState(0);
+  // The desktop sidebar steps make no sense on phones where navigation lives
+  // in the slide-in drawer, so they are filtered out below `lg`.
+  const [isDesktop, setIsDesktop] = useState(false);
   // Guarantee exactly one onboarding decision per account on this device, even
   // if React re-runs the effect (StrictMode, HMR, dependency churn).
   const decidedFor = useRef<string | null>(null);
 
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
   const visibleSteps = useMemo(
-    () => steps.filter((step) => !step.ownerOnly || isOwner),
-    [steps, isOwner],
+    () =>
+      steps.filter(
+        (step) =>
+          (!step.ownerOnly || isOwner) && (!step.desktopOnly || isDesktop),
+      ),
+    [steps, isOwner, isDesktop],
   );
 
   const secondarySteps = useMemo(

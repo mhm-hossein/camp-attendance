@@ -336,7 +336,7 @@ export default function AdminAdmins({
             title="فهرست مدیران"
             icon="shield"
           />
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[44rem] border-separate border-spacing-0 text-sm">
               <thead>
                 <tr className="bg-ink-50 text-[0.6875rem] text-ink-500">
@@ -431,6 +431,77 @@ export default function AdminAdmins({
               </tbody>
             </table>
           </div>
+
+          <ul className="divide-y divide-ink-100 md:hidden">
+            {admins.map((row) => {
+              const isSelf = row.id === user.adminId;
+              return (
+                <li key={row.id} className="px-4 py-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-sm font-bold text-ink-900">
+                          {row.displayName}
+                        </span>
+                        {isSelf ? <Badge tone="sky">شما</Badge> : null}
+                      </div>
+                      <p
+                        dir="ltr"
+                        className="mt-0.5 text-start text-xs tabular text-ink-600"
+                      >
+                        {row.username}
+                      </p>
+                    </div>
+                    <Badge
+                      tone={row.role === "owner" ? "brand" : "slate"}
+                      className="shrink-0"
+                    >
+                      {row.role === "owner" ? "مدیر اصلی" : "مدیر"}
+                    </Badge>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-ink-50 px-3 py-2 text-[0.6875rem] text-ink-500">
+                    <span>
+                      آخرین ورود:{" "}
+                      {row.lastLoginAt
+                        ? formatJalali(row.lastLoginAt.slice(0, 10))
+                        : "—"}
+                    </span>
+                    <span>
+                      ایجاد: {formatJalali(row.createdAt.slice(0, 10))}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex justify-end">
+                    {isSelf ? (
+                      <p className="text-[0.625rem] text-ink-500">
+                        از بخش «حساب من» ویرایش کنید
+                      </p>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          icon="edit"
+                          onClick={() => setEditing(row)}
+                        >
+                          ویرایش
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="danger"
+                          size="xs"
+                          icon="trash"
+                          onClick={() => setDeleting(row)}
+                        >
+                          حذف
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </Card>
       ) : null}
 

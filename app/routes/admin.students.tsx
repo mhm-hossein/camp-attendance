@@ -256,6 +256,19 @@ export default function AdminStudents({ loaderData }: Route.ComponentProps) {
     : [SUGGESTED_SCHOOL, ...schools];
   const [params] = useSearchParams();
   const [importOpen, setImportOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const hasPanelFilters = Boolean(
+    filters.grade ||
+      filters.school ||
+      (filters.active && filters.active !== "all"),
+  );
+  const [filtersOpen, setFiltersOpen] = useState(() => hasPanelFilters);
+  const activeFilterCount = [
+    filters.grade,
+    filters.school,
+    filters.active !== "all" ? filters.active : "",
+  ].filter(Boolean).length;
+  const hasActiveFilters = Boolean(filters.q) || hasPanelFilters;
   const navigate = useNavigate();
 
   // Clicking anywhere on a row that is not a control opens the member page.
@@ -283,49 +296,99 @@ export default function AdminStudents({ loaderData }: Route.ComponentProps) {
         actionsGrid
         actions={
           <>
-            <a
-              href="/admin/students/template"
-              download
-              className={buttonClass({
-                variant: "outline",
-                size: "md",
-                className:
-                  "whitespace-nowrap max-sm:gap-1! max-sm:px-2! max-sm:text-[length:clamp(0.625rem,3.1vw,0.8125rem)]!",
-              })}
-            >
-              <Icon name="download" className="h-4 w-4" />
-              دانلود فایل نمونه
-            </a>
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              icon="clipboard"
-              className="max-sm:gap-1! max-sm:px-2! max-sm:text-[length:clamp(0.625rem,3.1vw,0.8125rem)]!"
-              onClick={() => setImportOpen(true)}
-            >
-              ورود از اکسل
-            </Button>
-            <LinkButton
-              to="/admin/cards"
-              icon="printer"
-              variant="outline"
-              size="md"
-              className="max-sm:gap-1! max-sm:px-2! max-sm:text-[length:clamp(0.625rem,3.1vw,0.8125rem)]!"
-            >
-              چاپ کارتها
-            </LinkButton>
+            <div className="hidden sm:contents">
+              <a
+                href="/admin/students/template"
+                download
+                className={buttonClass({
+                  variant: "outline",
+                  size: "md",
+                  className: "whitespace-nowrap",
+                })}
+              >
+                <Icon name="download" className="h-4 w-4" />
+                دانلود فایل نمونه
+              </a>
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                icon="clipboard"
+                onClick={() => setImportOpen(true)}
+              >
+                ورود از اکسل
+              </Button>
+              <LinkButton
+                to="/admin/cards"
+                icon="printer"
+                variant="outline"
+                size="md"
+              >
+                چاپ کارتها
+              </LinkButton>
+            </div>
             <LinkButton
               to="/admin/students/new"
               icon="plus"
               size="md"
-              className="max-sm:gap-1! max-sm:px-2! max-sm:text-[length:clamp(0.625rem,3.1vw,0.8125rem)]!"
+              className="max-sm:order-first"
             >
               افزودن عضو
             </LinkButton>
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              icon={toolsOpen ? "x" : "list"}
+              className="sm:hidden"
+              aria-expanded={toolsOpen}
+              aria-controls="students-mobile-tools"
+              onClick={() => setToolsOpen((value) => !value)}
+            >
+              {toolsOpen ? "بستن ابزارها" : "ابزارها"}
+            </Button>
           </>
         }
       />
+
+      {toolsOpen ? (
+        <div
+          id="students-mobile-tools"
+          className="mb-4 grid grid-cols-2 gap-2 rounded-2xl border border-ink-200 bg-card p-3 shadow-card sm:hidden"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            icon="clipboard"
+            className="col-span-2 justify-start"
+            onClick={() => setImportOpen(true)}
+          >
+            ورود از اکسل
+          </Button>
+          <a
+            href="/admin/students/template"
+            download
+            className={buttonClass({
+              variant: "outline",
+              size: "md",
+              className: "whitespace-nowrap",
+            })}
+          >
+            <Icon name="download" className="h-4 w-4" />
+            دانلود نمونه
+          </a>
+          <LinkButton
+            to="/admin/cards"
+            icon="printer"
+            variant="outline"
+            size="md"
+            className="whitespace-nowrap"
+          >
+            چاپ کارتها
+          </LinkButton>
+        </div>
+      ) : null}
 
       <Card className="mb-4 overflow-hidden" data-tour-id="students-search">
         {/* Keyed by the active filters so clearing them remounts the form and
@@ -354,33 +417,41 @@ export default function AdminStudents({ loaderData }: Route.ComponentProps) {
               />
             </div>
           </Field>
-          <Field label="پایه" className="min-w-0 sm:w-36">
-            <Select name="grade" defaultValue={filters.grade}>
-              <option value="">همه</option>
-              {settings.grades.map((grade) => (
-                <option key={grade} value={grade}>
-                  {grade}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="وضعیت" className="min-w-0 sm:w-32">
-            <Select name="active" defaultValue={filters.active}>
-              <option value="all">همه</option>
-              <option value="active">فعال</option>
-              <option value="inactive">غیرفعال</option>
-            </Select>
-          </Field>
-          <Field label="مدرسه" className="col-span-2 min-w-0 sm:w-44">
-            <Select name="school" defaultValue={filters.school}>
-              <option value="">همه</option>
-              {schoolOptions.map((school) => (
-                <option key={school} value={school}>
-                  {school}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <div
+            id="students-filter-fields"
+            className={cn(
+              "col-span-2 grid grid-cols-2 items-end gap-2 sm:contents",
+              !filtersOpen && "max-sm:hidden",
+            )}
+          >
+            <Field label="پایه" className="min-w-0 sm:w-36">
+              <Select name="grade" defaultValue={filters.grade}>
+                <option value="">همه</option>
+                {settings.grades.map((grade) => (
+                  <option key={grade} value={grade}>
+                    {grade}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="وضعیت" className="min-w-0 sm:w-32">
+              <Select name="active" defaultValue={filters.active}>
+                <option value="all">همه</option>
+                <option value="active">فعال</option>
+                <option value="inactive">غیرفعال</option>
+              </Select>
+            </Field>
+            <Field label="مدرسه" className="col-span-2 min-w-0 sm:w-44">
+              <Select name="school" defaultValue={filters.school}>
+                <option value="">همه</option>
+                {schoolOptions.map((school) => (
+                  <option key={school} value={school}>
+                    {school}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
           <div className="col-span-2 flex items-center gap-2 sm:col-auto">
             <Button
               type="submit"
@@ -390,17 +461,41 @@ export default function AdminStudents({ loaderData }: Route.ComponentProps) {
             >
               جستجو
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              className="flex-1 sm:hidden"
+              aria-expanded={filtersOpen}
+              aria-controls="students-filter-fields"
+              onClick={() => setFiltersOpen((value) => !value)}
+            >
+              {filtersOpen ? "بستن" : "فیلترها"}
+              {!filtersOpen && activeFilterCount > 0
+                ? ` (${toPersianDigits(activeFilterCount)})`
+                : ""}
+            </Button>
             <Link
               to="/admin/students"
               className={buttonClass({
                 variant: "ghost",
                 size: "md",
-                className: "flex-1 sm:flex-none",
+                className: "flex-1 sm:flex-none max-sm:hidden",
               })}
             >
               پاک‌سازی
             </Link>
           </div>
+          {hasActiveFilters ? (
+            <div className="col-span-2 sm:hidden">
+              <Link
+                to="/admin/students"
+                className="text-[0.6875rem] font-bold text-brand-700 hover:underline"
+              >
+                پاک‌سازی فیلترها و جستجو
+              </Link>
+            </div>
+          ) : null}
         </Form>
       </Card>
 
@@ -456,7 +551,7 @@ export default function AdminStudents({ loaderData }: Route.ComponentProps) {
                       onClick={openRow(row.id)}
                       className="cursor-pointer odd:bg-card even:bg-ink-50/40 hover:bg-brand-50/40"
                     >
-                      <td className="border-b border-ink-100 px-4 py-3">
+                      <td className="border-b border-ink-200 px-4 py-3">
                         <Link
                           to={`/admin/students/${row.id}`}
                           className="text-sm font-bold text-ink-900 hover:text-brand-700"
@@ -467,21 +562,21 @@ export default function AdminStudents({ loaderData }: Route.ComponentProps) {
                           <PhoneNumber value={row.phone} />
                         </p>
                       </td>
-                      <td className="border-b border-ink-100 px-4 py-3 text-center text-sm tabular text-ink-600">
+                      <td className="border-b border-ink-200 px-4 py-3 text-center text-sm tabular text-ink-600">
                         {toPersianDigits(row.nationalId)}
                       </td>
-                      <td className="border-b border-ink-100 px-4 py-3 text-center">
+                      <td className="border-b border-ink-200 px-4 py-3 text-center">
                         <span className="inline-flex min-w-9 justify-center rounded-lg bg-brand-50 px-2.5 py-1 text-sm font-bold text-brand-700">
                           {toPersianDigits(row.seatNo)}
                         </span>
                       </td>
-                      <td className="border-b border-ink-100 px-4 py-3 text-xs text-ink-600">
+                      <td className="border-b border-ink-200 px-4 py-3 text-xs text-ink-600">
                         {row.grade ?? "—"}
                         <p className="text-[0.6875rem] text-ink-500">
                           {row.school ?? "—"}
                         </p>
                       </td>
-                      <td className="border-b border-ink-100 px-4 py-3 text-center text-xs">
+                      <td className="border-b border-ink-200 px-4 py-3 text-center text-xs">
                         {row.lastPayment ? (
                           <>
                             <span className="font-semibold text-ink-700">
@@ -495,12 +590,12 @@ export default function AdminStudents({ loaderData }: Route.ComponentProps) {
                           <span className="text-ink-500">—</span>
                         )}
                       </td>
-                      <td className="border-b border-ink-100 px-4 py-3 text-center">
+                      <td className="border-b border-ink-200 px-4 py-3 text-center">
                         <Badge tone={row.isActive ? "green" : "red"}>
                           {row.isActive ? "فعال" : "غیرفعال"}
                         </Badge>
                       </td>
-                      <td className="border-b border-ink-100 px-4 py-3">
+                      <td className="border-b border-ink-200 px-4 py-3">
                         <RowActions
                           id={row.id}
                           active={row.isActive}
@@ -513,36 +608,43 @@ export default function AdminStudents({ loaderData }: Route.ComponentProps) {
               </table>
             </div>
 
-            <ul className="divide-y divide-ink-100 md:hidden">
+            <ul className="divide-y divide-ink-300 md:hidden">
               {rows.map((row) => (
                 <li
                   key={row.id}
                   onClick={openRow(row.id)}
-                  className="cursor-pointer px-4 py-3 transition-colors hover:bg-brand-50/40"
+                  className="cursor-pointer px-3.5 py-2.5 transition-colors hover:bg-brand-50/40"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
                       <Link
                         to={`/admin/students/${row.id}`}
-                        className="block truncate text-[0.9375rem] font-bold text-ink-900"
+                        className="min-w-0 truncate text-sm font-bold text-ink-900"
                       >
                         {row.firstName} {row.lastName}
                       </Link>
-                      <p className="mt-0.5 text-[0.6875rem] text-ink-500">
-                        {row.grade ?? "—"} • {row.school ?? "—"}
-                      </p>
+                      <span className="flex shrink-0 items-center gap-1">
+                        <Badge tone={row.seatNo > 0 ? "brand" : "slate"}>
+                          {row.seatNo > 0
+                            ? `صندلی ${toPersianDigits(row.seatNo)}`
+                            : "بدون صندلی"}
+                        </Badge>
+                        <Badge tone={row.isActive ? "green" : "red"}>
+                          {row.isActive ? "فعال" : "غیرفعال"}
+                        </Badge>
+                      </span>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <Badge tone={row.isActive ? "green" : "red"}>
-                        {row.isActive ? "فعال" : "غیرفعال"}
-                      </Badge>
-                      <RowActions
-                        id={row.id}
-                        active={row.isActive}
-                        name={`${row.firstName} ${row.lastName}`}
-                      />
-                    </div>
+                    <RowActions
+                      id={row.id}
+                      active={row.isActive}
+                      name={`${row.firstName} ${row.lastName}`}
+                    />
                   </div>
+                  {row.grade ? (
+                    <p className="mt-0.5 text-[0.625rem] text-ink-500">
+                      پایه {row.grade}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -835,7 +937,7 @@ function RowActions({
           aria-label="بازنشانی رمز"
           title="بازنشانی رمز"
         >
-          <Icon name="eraser" className="h-5 w-5" />
+          <Icon name="key" className="h-5 w-5" />
         </button>
         <button
           type="button"
@@ -864,7 +966,7 @@ function RowActions({
       {/* Phones fold the same actions into a compact three-dot menu. The
           oversized hit area and row-ignore marker keep taps near the icon from
           opening the member page by accident. */}
-      <div className="-my-1 md:hidden" data-row-ignore>
+      <div className="-my-1.5 md:hidden" data-row-ignore>
         <button
           ref={menuTriggerRef}
           type="button"
@@ -874,7 +976,7 @@ function RowActions({
           aria-controls={menuOpen ? menuId : undefined}
           aria-label={`عملیات ${name}`}
           className={cn(
-            "inline-flex h-14 w-14 items-center justify-center rounded-xl text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900",
+            "inline-flex h-12 w-12 items-center justify-center rounded-xl text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900",
             menuOpen && "bg-ink-100 text-ink-900",
           )}
         >
@@ -937,7 +1039,7 @@ function RowActions({
                 "text-ink-700 hover:bg-warning-50 hover:text-warning-800 focus-visible:bg-warning-50",
               )}
             >
-              <Icon name="eraser" className="h-4 w-4 text-ink-500" />
+              <Icon name="key" className="h-4 w-4 text-ink-500" />
               بازنشانی رمز
             </button>
             <button

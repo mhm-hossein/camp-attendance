@@ -49,6 +49,15 @@ export function AdminCommandPalette({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // The mobile drawer has no room for the fixed shortcut bubble, so it opens
+  // the palette through a window event instead.
+  React.useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener("sarv:open-command-palette", onOpen);
+    return () =>
+      window.removeEventListener("sarv:open-command-palette", onOpen);
+  }, []);
+
   // Close on every selection; rows carry their own navigation.
   const close = React.useCallback(() => setOpen(false), []);
 
@@ -125,7 +134,7 @@ export function AdminCommandPalette({
         type="button"
         onClick={() => setOpen(true)}
         aria-label="جستجوی سریع"
-        className="no-print fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] start-4 z-sticky inline-flex h-11 w-11 items-center justify-center gap-2 rounded-lg border border-ink-200 bg-card px-0 text-xs font-semibold text-ink-700 shadow-pop transition-colors hover:border-brand-300 hover:text-brand-800 sm:start-5 sm:h-10 sm:w-auto sm:px-3.5"
+        className="no-print fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] start-4 z-sticky hidden h-11 w-11 items-center justify-center gap-2 rounded-lg border border-ink-200 bg-card px-0 text-xs font-semibold text-ink-700 shadow-pop transition-colors hover:border-brand-300 hover:text-brand-800 sm:start-5 sm:inline-flex sm:h-10 sm:w-auto sm:px-3.5"
       >
         <Icon name="search" className="h-4 w-4" />
         <span className="hidden sm:inline">جستجوی سریع</span>
@@ -150,6 +159,14 @@ export function AdminCommandPalette({
               className="fade-in absolute inset-0 bg-scrim"
             />
             <div className="relative max-h-[90dvh] w-full max-w-lg overflow-hidden rounded-t-2xl border border-ink-200 bg-popover pb-[env(safe-area-inset-bottom)] text-popover-foreground shadow-modal sm:rounded-2xl sm:pb-0">
+              <button
+                type="button"
+                onClick={close}
+                aria-label="بستن جستجو"
+                className="absolute end-2.5 top-2 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-800 sm:hidden"
+              >
+                <Icon name="x" className="h-4 w-4" />
+              </button>
               <React.Suspense
                 fallback={
                   <div className="p-4 text-xs text-ink-500">
@@ -172,6 +189,9 @@ export function AdminCommandPalette({
                   // Keep the list inside the viewport on short screens; the
                   // panel's top offset is 14vh.
                   list: "max-h-[min(24rem,calc(80dvh-140px))] sm:max-h-[min(24rem,calc(86dvh-140px))]",
+                  // Keyboard hints do not apply to touch devices.
+                  field: "max-sm:pe-14",
+                  footer: "max-sm:hidden",
                 }}
                 messages={{
                   placeholder: "جستجو کنید…",

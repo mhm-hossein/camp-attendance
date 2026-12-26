@@ -121,6 +121,9 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         campName={campName}
         date={date}
         notifications={notifications}
+        onQuickSearch={() =>
+          window.dispatchEvent(new Event("sarv:open-command-palette"))
+        }
       >
         <Outlet />
         <AdminCommandPalette

@@ -495,6 +495,55 @@ export async function replyToTicket(input: {
   return { ok: true };
 }
 
+/**
+ * Permanently removes a closed ticket and every row it owns: messages,
+ * attachments (including their inline base64 file data), status events and
+ * earlier audit entries that mention the ticket. Only then is the ticket row
+ * itself deleted, so no orphaned content can survive anywhere.
+ */
+export async function deleteTicket(input: {
+  ticketId: string;
+  admin: AdminSessionUser;
+  ip?: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const ticket = await env.DB.prepare(
+    "SELECT id, code, status FROM support_tickets WHERE id = ?",
+  )
+    .bind(input.ticketId)
+    .first<{ id: string; code: string; status: string }>();
+  if (!ticket) return { ok: false, error: "تیکت پیدا نشد." };
+  if (ticket.status !== "done") {
+    return {
+      ok: false,
+      error: "ابتدا تیکت را ببندید، سپس آن را حذف کنید.",
+    };
+  }
+  await env.DB.batch([
+    env.DB.prepare(
+      "DELETE FROM support_ticket_attachments WHERE ticket_id = ?",
+    ).bind(ticket.id),
+    env.DB.prepare(
+      "DELETE FROM support_ticket_status_events WHERE ticket_id = ?",
+    ).bind(ticket.id),
+    env.DB.prepare("DELETE FROM support_ticket_messages WHERE ticket_id = ?").bind(
+      ticket.id,
+    ),
+    env.DB.prepare(
+      "DELETE FROM audit_logs WHERE target_type = 'support_ticket' AND target_id = ?",
+    ).bind(ticket.id),
+    env.DB.prepare("DELETE FROM support_tickets WHERE id = ?").bind(ticket.id),
+  ]);
+  await logAudit({
+    actor: input.admin,
+    action: "support_ticket.delete",
+    targetType: "support_ticket",
+    targetId: ticket.id,
+    before: { code: ticket.code, status: ticket.status },
+    ip: input.ip,
+  });
+  return { ok: true };
+}
+
 export async function setTicketStatus(input: {
   ticketId: string;
   status: SupportTicketStatus;

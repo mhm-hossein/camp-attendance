@@ -140,6 +140,21 @@ export async function action({ request }: Route.ActionArgs) {
     return ok("وضعیت تیکت تغییر کرد.");
   }
 
+  if (intent === "delete") {
+    const ticketId =
+      typeof (body as { ticketId?: unknown }).ticketId === "string"
+        ? (body as { ticketId: string }).ticketId.trim()
+        : "";
+    if (!ticketId) return fail("تیکت مشخص نشده است.");
+    const { deleteTicket } = await import(
+      "~/.server/services/support-tickets"
+    );
+    const result = await deleteTicket({ ticketId, admin, ip });
+    return result.ok
+      ? ok("تیکت و همه محتوای آن حذف شد.")
+      : fail(result.error);
+  }
+
   return fail("عملیات نامعتبر است.");
 }
 
@@ -154,7 +169,7 @@ export default function AdminSupport({ loaderData }: Route.ComponentProps) {
     <div>
       <PageHeader
         title="تیکت پشتیبانی"
-        description="از این قسمت میتوانید به تیکت های ارسالی توسط اعضا رسیدگی کنید."
+        description="رسیدگی به تیکت‌های ارسالی اعضا"
       />
       <SupportDesk
         tickets={tickets}

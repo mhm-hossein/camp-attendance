@@ -176,6 +176,24 @@ export async function getStudentHistory(
   };
 }
 
+/** Average length (in minutes) of all completed, approved sessions of a student. */
+export async function getStudentAverageAttendanceMinutes(
+  studentId: string,
+): Promise<number | null> {
+  await autoCloseExpiredSessions();
+  const row = await env.DB.prepare(
+    `SELECT AVG((julianday(exit_at) - julianday(entry_at)) * 1440.0) AS average
+     FROM attendance_sessions
+     WHERE student_id = ?
+       AND entry_at IS NOT NULL AND exit_at IS NOT NULL
+       AND entry_status = 'approved' AND exit_status = 'approved'`,
+  )
+    .bind(studentId)
+    .first<{ average: number | null }>();
+  if (row?.average == null || !Number.isFinite(row.average)) return null;
+  return Math.max(0, Math.round(row.average));
+}
+
 export async function getDashboardStats(date: string): Promise<DashboardStats> {
   await autoCloseExpiredSessions();
   // One round trip instead of five: each KPI is a scalar/subquery over the

@@ -397,7 +397,8 @@ export default function AdminAttendance({
               icon="plus"
               onClick={() => setCreateOpen(true)}
             >
-              ثبت دستی حضور
+              <span className="sm:hidden">ثبت حضور</span>
+              <span className="max-sm:hidden">ثبت دستی حضور</span>
             </Button>
           </>
         }

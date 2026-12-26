@@ -1,12 +1,11 @@
 import type { Route } from "./+types/admin.seats.print";
-import { Link } from "react-router";
 import { requireAdmin } from "~/.server/guards";
 import { getSeatMapData } from "~/.server/services/seat-map";
 import { getSettings } from "~/.server/services/settings";
 import { formatJalali, todayLocalDate } from "~/shared/date";
 import { toPersianDigits } from "~/shared/persian";
 import { SEAT_HALLS, hallForSeat } from "~/shared/seat-layout";
-import { PageHeader } from "~/components/ui";
+import { BackButton, PageHeader } from "~/components/ui";
 import { SeatMapGrid, type SeatCell } from "~/components/seat-map";
 import { Icon } from "~/components/icons";
 import { AutoPrint } from "~/components/auto-print";
@@ -40,13 +39,7 @@ export default function AdminSeatsPrint({ loaderData }: Route.ComponentProps) {
     <div>
       <AutoPrint />
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link
-          to="/admin/seats"
-          className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-brand-700 hover:underline"
-        >
-          <Icon name="chevron-right" className="h-3.5 w-3.5" />
-          بازگشت به چیدمان صندلیها
-        </Link>
+        <BackButton fallback="/admin/seats" label="بازگشت به چیدمان صندلیها" />
         <button
           type="button"
           onClick={() => window.print()}

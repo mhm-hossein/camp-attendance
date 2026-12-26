@@ -5,7 +5,7 @@ import { clientIp } from "~/.server/session";
 import { createStudent } from "~/.server/services/students";
 import { getSettings } from "~/.server/services/settings";
 import { studentCreateSchema } from "~/shared/schemas";
-import { LinkButton, PageHeader, toastKey } from "~/components/ui";
+import { BackButton, PageHeader, toastKey } from "~/components/ui";
 import { StudentForm, type StudentFormValues } from "~/components/student-form";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -84,15 +84,15 @@ export default function NewStudent({ loaderData, actionData }: Route.ComponentPr
 
   return (
     <div>
-      <div className="mb-3 flex justify-start">
-        <LinkButton to="/admin/students" variant="outline" size="sm" icon="chevron-right">
-          بازگشت به لیست اعضا
-        </LinkButton>
-      </div>
       <PageHeader
-        eyebrow="اعضا"
         title="افزودن عضو جدید"
-        description="پس از ثبت، نام کاربری و رمز عبور اولیه برابر کد ملی خواهد بود."
+        inlineActions
+        actions={
+          <BackButton
+            fallback="/admin/students"
+            label="بازگشت به لیست اعضا"
+          />
+        }
       />
       <StudentForm
         mode="create"

@@ -1,12 +1,11 @@
 import type { Route } from "./+types/admin.students.$id.card";
 import { useEffect } from "react";
-import { Link } from "react-router";
 import { requireAdmin } from "~/.server/guards";
 import { publicOrigin } from "~/.server/origin";
 import { getStudent } from "~/.server/services/students";
 import { ensureCardToken } from "~/.server/services/registrations";
 import { getSettings } from "~/.server/services/settings";
-import { Card } from "~/components/ui";
+import { BackButton, Card } from "~/components/ui";
 import { Icon } from "~/components/icons";
 import { MembershipCard } from "~/components/membership-card";
 
@@ -67,13 +66,10 @@ export default function AdminCardPrintPage({
   return (
     <div>
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link
-          to={`/admin/students/${student.id}`}
-          className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-brand-700 hover:underline"
-        >
-          <Icon name="chevron-right" className="h-3.5 w-3.5" />
-          بازگشت به پروفایل عضو
-        </Link>
+        <BackButton
+          fallback={`/admin/students/${student.id}`}
+          label="بازگشت به پروفایل عضو"
+        />
         <p className="text-xs font-bold text-ink-700">
           چاپ کارت عضویت — {student.firstName} {student.lastName}
         </p>

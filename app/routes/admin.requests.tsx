@@ -128,22 +128,7 @@ export default function AdminRequests({ loaderData }: Route.ComponentProps) {
 
   return (
     <div>
-      <PageHeader
-        title="درخواست‌های ثبت نام"
-        actions={
-          <Badge
-            tone={pendingCount > 0 ? "amber" : "green"}
-            dot
-            className={
-              pendingCount > 0
-                ? "!bg-warning-400 !text-warning-950 !ring-warning-500/40"
-                : undefined
-            }
-          >
-            {toPersianDigits(pendingCount)} در انتظار بررسی
-          </Badge>
-        }
-      />
+      <PageHeader title="درخواست‌های ثبت نام" />
 
       <div className="mb-4" data-tour-id="requests-tabs">
         {/* Phones use a compact toggle; tablets and desktop keep the full tabs. */}
@@ -165,8 +150,8 @@ export default function AdminRequests({ loaderData }: Route.ComponentProps) {
             <span className="flex min-w-0 items-center gap-2">
               <Icon name="list" className="h-4 w-4 shrink-0 text-ink-500" />
               <span className="truncate">{activeFilter.label}</span>
-              {status === "pending" && pendingCount > 0 ? (
-                <span className="rounded-full bg-warning-400 px-1.5 text-[0.625rem] font-bold leading-4 text-warning-950">
+              {status === "pending" ? (
+                <span className="rounded-full bg-warning-400 px-1.5 text-[0.625rem] font-bold leading-4 text-warning-950 tabular">
                   {toPersianDigits(pendingCount)}
                 </span>
               ) : null}
@@ -232,15 +217,8 @@ export default function AdminRequests({ loaderData }: Route.ComponentProps) {
                     >
                       <span className="flex items-center gap-2">
                         {filter.label}
-                        {filter.value === "pending" && pendingCount > 0 ? (
-                          <span
-                            className={cn(
-                              "rounded-full px-1.5 text-[0.625rem] font-bold leading-4",
-                              active
-                                ? "bg-white/20 text-white"
-                                : "bg-warning-400 text-warning-950",
-                            )}
-                          >
+                        {filter.value === "pending" ? (
+                          <span className="rounded-full bg-warning-400 px-1.5 text-[0.625rem] font-bold leading-4 text-warning-950 tabular">
                             {toPersianDigits(pendingCount)}
                           </span>
                         ) : null}
@@ -269,8 +247,8 @@ export default function AdminRequests({ loaderData }: Route.ComponentProps) {
                   className="flex flex-1 items-center justify-center gap-1.5 text-center text-xs"
                 >
                   {filter.label}
-                  {filter.value === "pending" && pendingCount > 0 ? (
-                    <span className="rounded-full bg-warning-400 px-1.5 text-[0.625rem] font-bold leading-4 text-warning-950">
+                  {filter.value === "pending" ? (
+                    <span className="rounded-full bg-warning-400 px-1.5 text-[0.625rem] font-bold leading-4 text-warning-950 tabular">
                       {toPersianDigits(pendingCount)}
                     </span>
                   ) : null}

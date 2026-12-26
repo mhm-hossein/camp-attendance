@@ -23,12 +23,12 @@ import {
 } from "~/shared/registration";
 import type { ActionResult } from "~/shared/types";
 import {
+  BackButton,
   Badge,
   Button,
   Card,
   CardHeader,
   Field,
-  LinkButton,
   Modal,
   PageHeader,
   Textarea,
@@ -208,14 +208,7 @@ export default function AdminRequestDetail({
   return (
     <div>
       <div className="mb-3 flex justify-start">
-        <LinkButton
-          to="/admin/requests"
-          variant="outline"
-          size="sm"
-          icon="chevron-right"
-        >
-          بازگشت به درخواست‌ها
-        </LinkButton>
+        <BackButton fallback="/admin/requests" label="بازگشت به درخواست‌ها" />
       </div>
 
       <PageHeader

@@ -86,6 +86,7 @@ export const MEMBER_STEPS: TourStep[] = [
     icon: "list",
     placement: "bottom",
     padding: 8,
+    desktopOnly: true,
   },
   {
     id: "member-punch",

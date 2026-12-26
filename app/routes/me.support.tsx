@@ -113,7 +113,7 @@ export default function MemberSupport({ loaderData }: Route.ComponentProps) {
     <div>
       <PageHeader
         title="تیکت پشتیبانی"
-        description="سوال یا مشکلی دارید؟ به پشتیبانی تیکت بفرستید."
+        description="ارسال و پیگیری درخواست‌های پشتیبانی"
       />
       <SupportDesk tickets={tickets} role="student" />
     </div>

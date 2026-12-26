@@ -25,6 +25,11 @@ export function morphPanelIn(
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
     return null;
   }
+  // Phones open menus as an immediate response to a tap; skipping the
+  // entrance removes the extra frame(s) of wait on slower devices.
+  if (window.matchMedia?.("(max-width: 639px)").matches) {
+    return null;
+  }
 
   const target = panel.getBoundingClientRect();
   if (!target.width || !target.height) return null;

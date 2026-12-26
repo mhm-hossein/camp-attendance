@@ -6,6 +6,7 @@ import { AUDIT_ACTION_LABELS } from "~/shared/constants";
 import { searchLikePattern, toPersianDigits } from "~/shared/persian";
 import { AuthLayout } from "~/components/auth-layout";
 import {
+  BackButton,
   Badge,
   buttonClass,
   Card,
@@ -117,15 +118,8 @@ export default function AuditLog({ loaderData }: Route.ComponentProps) {
       <PageHeader
         title="رویدادهای مدیریتی"
         description={`${toPersianDigits(total)} رویداد ثبت‌شده در سامانه`}
-        actions={
-          <Link
-            to="/admin"
-            className={buttonClass({ variant: "outline", size: "sm" })}
-          >
-            <Icon name="chevron-right" className="h-3.5 w-3.5" />
-            بازگشت به پنل
-          </Link>
-        }
+        inlineActions
+        actions={<BackButton fallback="/admin" label="بازگشت به پنل" />}
       />
 
       <Card className="mb-4 overflow-hidden">

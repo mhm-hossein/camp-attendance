@@ -30,6 +30,8 @@ export function CardHeader({
   action,
   icon,
   className,
+  descriptionClassName,
+  actionClassName,
   inlineDescription = false,
 }: {
   title: string;
@@ -37,6 +39,8 @@ export function CardHeader({
   action?: ReactNode;
   icon?: IconName;
   className?: string;
+  descriptionClassName?: string;
+  actionClassName?: string;
   /** On phones the description rides next to the title after a separator
       instead of taking its own line. */
   inlineDescription?: boolean;
@@ -44,18 +48,18 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-4 py-4 sm:px-5",
+        "flex flex-wrap items-center justify-between gap-2.5 border-b border-ink-100 px-3.5 py-3 sm:gap-3 sm:px-5 sm:py-4",
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
         {icon ? (
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-            <Icon name={icon} className="h-[1.125rem] w-[1.125rem]" />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 sm:h-9 sm:w-9">
+            <Icon name={icon} className="h-4 w-4 sm:h-[1.125rem] sm:w-[1.125rem]" />
           </span>
         ) : null}
         <div className="min-w-0">
-          <h2 className="text-[0.9375rem] font-bold leading-6 text-ink-900">
+          <h2 className="text-sm font-bold leading-5 text-ink-900 sm:text-[0.9375rem] sm:leading-6">
             {title}
             {inlineDescription && description ? (
               <span className="ms-1.5 inline-flex items-baseline text-[0.6875rem] font-medium leading-5 text-ink-500 sm:hidden">
@@ -71,6 +75,7 @@ export function CardHeader({
               className={cn(
                 "mt-0.5 text-xs leading-5 text-ink-500",
                 inlineDescription && "max-sm:hidden",
+                descriptionClassName,
               )}
             >
               {description}
@@ -78,7 +83,9 @@ export function CardHeader({
           ) : null}
         </div>
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? (
+        <div className={cn("shrink-0", actionClassName)}>{action}</div>
+      ) : null}
     </div>
   );
 }
@@ -87,8 +94,8 @@ export function CardHeader({
  * Compact stat table for phones. Pages pair it with their `hidden sm:grid`
  * KPI tiles so phones get a dense table and wider screens keep the icon
  * cards. `layout="rows"` stacks one label/value line per row; `layout="grid"`
- * folds the first two stats into a 2-column row and the rest into a
- * 3-column row so five KPIs take two lines instead of five.
+ * lays four KPIs out as a 2x2 grid (and five as a 2 + 3 grid) with the value
+ * under its label so long labels never squeeze into a narrow column.
  */
 export function MobileStatTable({
   items,
@@ -105,22 +112,29 @@ export function MobileStatTable({
   );
 
   if (layout === "grid") {
+    // Four (or fewer) KPIs form a clean 2x2 grid; five fall back to the
+    // 2 + 3 arrangement so no cell is left empty.
+    const twoColumn = items.length <= 4;
     return (
       <div className={shell}>
-        <dl className="grid grid-cols-6 gap-px bg-ink-100">
+        <dl
+          className={cn(
+            "grid gap-px bg-ink-100",
+            twoColumn ? "grid-cols-2" : "grid-cols-6",
+          )}
+        >
           {items.map((item, index) => (
             <div
               key={item.label}
               className={cn(
-                "min-w-0 bg-card px-2.5 py-1.5",
-                index < 2 ? "col-span-3" : "col-span-2",
+                "flex min-w-0 flex-col justify-between gap-0.5 bg-card px-3 py-2",
+                !twoColumn && (index < 2 ? "col-span-3" : "col-span-2"),
               )}
             >
-              {/* Number flows inline right after its own label. */}
-              <dt className="inline text-[0.6875rem] leading-5 text-ink-500">
+              <dt className="text-[0.6875rem] leading-5 text-ink-500">
                 {item.label}
               </dt>
-              <dd className="ms-1.5 inline whitespace-nowrap text-sm font-bold leading-5 text-ink-900 tabular">
+              <dd className="whitespace-nowrap text-sm font-bold leading-5 text-ink-900 tabular">
                 {item.value}
               </dd>
             </div>
@@ -171,6 +185,7 @@ export function Stat({
   tone = "brand",
   icon,
   valueTitle,
+  inline = false,
 }: {
   label: string;
   value: ReactNode;
@@ -178,8 +193,46 @@ export function Stat({
   tone?: Tone;
   icon?: IconName;
   valueTitle?: string;
+  /** Place the value beside its label on the same row instead of below it. */
+  inline?: boolean;
 }) {
   const palette = STAT_TONES[tone];
+  if (inline) {
+    return (
+      <div className="relative overflow-hidden rounded-2xl border border-ink-200 bg-card p-3.5 ps-4 shadow-card sm:p-3 sm:ps-4">
+        <span
+          aria-hidden="true"
+          className={cn("absolute inset-y-4 start-0 w-1 rounded-e-full", palette.bar)}
+        />
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <p className="min-w-0 text-xs font-medium leading-5 text-ink-500">
+              {label}
+            </p>
+            <p
+              title={valueTitle}
+              className="min-w-0 text-lg font-bold leading-7 tracking-tight text-ink-900 tabular [overflow-wrap:anywhere] sm:text-xl sm:leading-7"
+            >
+              {value}
+            </p>
+          </div>
+          {icon ? (
+            <span
+              className={cn(
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                palette.icon,
+              )}
+            >
+              <Icon name={icon} className="h-[1.125rem] w-[1.125rem]" />
+            </span>
+          ) : null}
+        </div>
+        {hint ? (
+          <p className="mt-1 text-[0.6875rem] leading-5 text-ink-500">{hint}</p>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className="relative overflow-hidden rounded-2xl border border-ink-200 bg-card p-3.5 ps-4 shadow-card sm:p-3 sm:ps-4">
       <span

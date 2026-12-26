@@ -64,7 +64,7 @@ export function UserMenu({
     // Align the menu's inline-end (left in RTL) edge with the account button,
     // so the dropdown lines up with the left edge of the name box.
     align: "end",
-    minWidth: 248,
+    minWidth: 208,
     estimatedHeight: 280,
   });
 
@@ -172,7 +172,7 @@ export function UserMenu({
             dir="rtl"
             onKeyDown={onMenuKeyDown}
             style={position ?? { position: "fixed", top: -9999, left: -9999 }}
-            className="fade-in z-dropdown max-h-[min(70dvh,26rem)] w-64 overflow-y-auto overscroll-contain rounded-xl border border-ink-200 bg-popover p-1.5 text-popover-foreground shadow-pop"
+            className="fade-in z-dropdown max-h-[min(70dvh,26rem)] w-52 overflow-y-auto overscroll-contain rounded-xl border border-ink-200 bg-popover p-1.5 text-popover-foreground shadow-pop min-[360px]:w-56 sm:w-64"
           >
             <div className="flex items-center gap-2.5 rounded-lg bg-ink-50 px-2.5 py-2">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-xs font-bold text-white">

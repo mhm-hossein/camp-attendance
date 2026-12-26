@@ -12,7 +12,7 @@ import {
   membershipState,
   membershipStatusText,
 } from "~/shared/membership";
-import { LinkButton, Card, PageHeader } from "~/components/ui";
+import { BackButton, LinkButton, Card, PageHeader } from "~/components/ui";
 import { Icon } from "~/components/icons";
 import { MembershipCard } from "~/components/membership-card";
 import { FillButton, RippleButton, TextSwap } from "~/components/animations";
@@ -167,43 +167,40 @@ export default function MembershipCardPage({ loaderData }: Route.ComponentProps)
           </p>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2">
-          <FillButton asChild variant="outline" size="sm" className="w-full">
-            <Link to="/me">
-              <Icon name="home" className="h-4 w-4" />
-              بازگشت به داشبورد
-            </Link>
-          </FillButton>
-          <RippleButton
-            type="button"
-            variant="primary"
-            size="sm"
-            icon={
-              copyState === "copied"
-                ? "check"
-                : copyState === "error"
-                  ? "x"
-                  : "clipboard"
-            }
-            className="w-full"
-            onClick={() => void copyPassUrl()}
-          >
-            <TextSwap
-              value={
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <BackButton fallback="/me" label="بازگشت به داشبورد" />
+            <RippleButton
+              type="button"
+              variant="primary"
+              size="sm"
+              icon={
                 copyState === "copied"
-                  ? "کپی شد"
+                  ? "check"
                   : copyState === "error"
-                    ? "کپی نشد"
-                    : "کپی لینک ثبت سریع"
+                    ? "x"
+                    : "clipboard"
               }
-              options={["کپی لینک ثبت سریع", "کپی شد", "کپی نشد"]}
-            />
-          </RippleButton>
+              className="min-w-0 flex-1"
+              onClick={() => void copyPassUrl()}
+            >
+              <TextSwap
+                value={
+                  copyState === "copied"
+                    ? "کپی شد"
+                    : copyState === "error"
+                      ? "کپی نشد"
+                      : "کپی لینک ثبت سریع"
+                }
+                options={["کپی لینک ثبت سریع", "کپی شد", "کپی نشد"]}
+              />
+            </RippleButton>
+          </div>
           <FillButton
             asChild
             variant="outline"
             size="sm"
-            className="w-full sm:col-span-2"
+            className="w-full"
           >
             <Link to={`/pass/${token}`}>
               <Icon name="ticket" className="h-4 w-4" />

@@ -54,7 +54,8 @@ export default function AdminSeats({ loaderData }: Route.ComponentProps) {
               {toPersianDigits(presentIds.length)} نفر حاضر امروز
             </Badge>
             <LinkButton to="/admin/seats/print" icon="printer" variant="outline" size="sm">
-              چاپ چینش صندلیها
+              <span className="sm:hidden">چاپ چینش</span>
+              <span className="max-sm:hidden">چاپ چینش صندلیها</span>
             </LinkButton>
           </>
         }

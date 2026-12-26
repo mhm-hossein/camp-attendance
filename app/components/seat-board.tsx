@@ -128,7 +128,7 @@ export function SeatBoard({
         disabledHalls={disabledHalls}
         seatHref={seatHref}
         highlightSeat={highlight}
-        fluid={fluid}
+        fluid={fluid || isMobile}
       />
       {legend ? <SeatLegend items={legend} /> : null}
     </div>

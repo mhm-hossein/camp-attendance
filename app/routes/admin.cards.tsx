@@ -1,10 +1,11 @@
+import { useState } from "react";
 import type { Route } from "./+types/admin.cards";
 import { requireAdmin } from "~/.server/guards";
 import { publicOrigin } from "~/.server/origin";
 import { listActiveCardStudents } from "~/.server/services/registrations";
 import { getSettings } from "~/.server/services/settings";
 import { toPersianDigits } from "~/shared/persian";
-import { Badge, Card, PageHeader } from "~/components/ui";
+import { Badge, Card, PageHeader, cn } from "~/components/ui";
 import { Icon } from "~/components/icons";
 import { MembershipCard } from "~/components/membership-card";
 import { AutoPrint } from "~/components/auto-print";
@@ -46,6 +47,10 @@ export default function AdminBulkCards({ loaderData }: Route.ComponentProps) {
   // eight cards fit on an A4 sheet.
   const perPage = 8;
   const pages = chunk(students, perPage);
+  // Phones initially show only a couple of card previews; the rest are still
+  // rendered (hidden with screen-only CSS) so printing/PDF includes everyone.
+  const [mobileVisible, setMobileVisible] = useState(2);
+  const mobileAll = mobileVisible >= students.length;
 
   return (
     <div>
@@ -73,6 +78,23 @@ export default function AdminBulkCards({ loaderData }: Route.ComponentProps) {
           <Icon name="printer" className="h-4 w-4" />
           چاپ / ذخیره به عنوان PDF
         </button>
+        {students.length > 2 ? (
+          <div className="flex w-full items-center justify-between gap-2 border-t border-ink-100 pt-2.5 md:hidden">
+            <span className="text-[0.625rem] leading-4 text-ink-500">
+              پیش‌نمایش {toPersianDigits(Math.min(mobileVisible, students.length))}{" "}
+              از {toPersianDigits(students.length)} کارت — چاپ شامل همه کارت‌هاست
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setMobileVisible(mobileAll ? 2 : students.length)
+              }
+              className="inline-flex h-9 shrink-0 items-center rounded-lg border border-ink-200 bg-card px-3 text-[0.6875rem] font-bold text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-800"
+            >
+              {mobileAll ? "نمایش کمتر" : "نمایش همه"}
+            </button>
+          </div>
+        ) : null}
       </div>
 
       {students.length > 0 ? (
@@ -80,13 +102,26 @@ export default function AdminBulkCards({ loaderData }: Route.ComponentProps) {
           {pages.map((page, pageIndex) => (
             <section
               key={pageIndex}
-              className="bulk-card-page"
+              className={cn(
+                "bulk-card-page",
+                pageIndex * perPage >= mobileVisible &&
+                  "bulk-mobile-extra-page",
+              )}
               aria-label={`صفحه ${toPersianDigits(pageIndex + 1)}`}
             >
               {chunk(page, 2).map((row, rowIndex) => (
                 <div className="bulk-card-row" key={rowIndex}>
-                  {row.map((student: CardStudent) => (
-                    <div className="bulk-card-item" key={student.id}>
+                  {row.map((student: CardStudent, itemIndex) => (
+                    <div
+                      key={student.id}
+                      className={cn(
+                        "bulk-card-item",
+                        ((pageIndex * perPage) +
+                          (rowIndex * 2) +
+                          itemIndex) >=
+                          mobileVisible && "bulk-mobile-extra",
+                      )}
+                    >
                       <div className="bulk-card-scale">
                         <MembershipCard
                           student={{

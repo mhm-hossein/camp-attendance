@@ -1,18 +1,39 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { Icon } from "./icons";
 import { cn } from "./ui/cn";
 import { TextSwap } from "./animations/text-swap";
 
 const STORAGE_KEY = "camp-theme";
+const THEME_EVENT = "camp-theme-change";
+
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener(THEME_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerThemeSnapshot() {
+  return false;
+}
 
 /** Shared light/dark state. The `<html class="dark">` attribute is the source
- *  of truth so every toggle on the page stays in sync. */
+ *  of truth so every toggle on the page stays in sync. Reading it through
+ *  `useSyncExternalStore` gives dropdown menus mounted in dark mode the real
+ *  state on their first render, so the switch never flashes light then slides
+ *  to dark. */
 function useThemeState() {
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
+  const dark = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
 
   const toggle = useCallback(() => {
     const next = !document.documentElement.classList.contains("dark");
@@ -23,7 +44,7 @@ function useThemeState() {
     } catch {
       // storage may be unavailable; the toggle still works for this session
     }
-    setDark(next);
+    window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
   return { dark, toggle };

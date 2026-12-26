@@ -315,7 +315,14 @@ export function SupportWidget({
             id={panelId}
             role="dialog"
             aria-label="پشتیبانی"
-            className="fade-in flex h-[min(70dvh,30rem)] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-ink-200 bg-popover text-popover-foreground shadow-pop"
+            className={cn(
+              "fade-in flex w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-ink-200 bg-popover text-popover-foreground shadow-pop",
+              // Ticket list and conversation keep one fixed height; only the
+              // new-ticket form shrinks to fit its shorter content.
+              effectiveView === "new"
+                ? "max-h-[min(70dvh,30rem)]"
+                : "h-[min(70dvh,30rem)]",
+            )}
           >
             <div className="flex shrink-0 items-center gap-2 border-b border-ink-200 px-3 py-2">
               <button
@@ -428,10 +435,11 @@ export function SupportWidget({
                       setServerFieldErrors(undefined);
                       setView("list");
                     }}
-                    className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-brand-700 hover:underline"
+                    aria-label="بازگشت به تیکت‌ها"
+                    title="بازگشت به تیکت‌ها"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-ink-200 bg-card text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50"
                   >
                     <Icon name="arrow-right" className="h-3.5 w-3.5" />
-                    بازگشت به تیکت‌ها
                   </button>
                 ) : null}
                 <div className="space-y-3">

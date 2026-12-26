@@ -21,6 +21,8 @@ export type TourStep = {
   ownerOnly?: boolean;
   /** Silently skip the step when its target never appears. */
   optional?: boolean;
+  /** Only shown when the desktop sidebar is visible (>= 1024px). */
+  desktopOnly?: boolean;
   /** Opens the account dropdown before spotlighting it. */
   openMenu?: boolean;
 };

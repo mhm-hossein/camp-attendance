@@ -382,10 +382,15 @@ function PassDenied({
               ) : null}
               <Link
                 to="/"
-                className={buttonClass({ variant: "outline", size: "lg" })}
+                aria-label="بازگشت به صفحه اصلی"
+                title="بازگشت به صفحه اصلی"
+                className={buttonClass({
+                  variant: "outline",
+                  size: "lg",
+                  className: "aspect-square px-0",
+                })}
               >
                 <Icon name="arrow-left" className="h-4 w-4" />
-                بازگشت به صفحه اصلی
               </Link>
             </div>
           </div>

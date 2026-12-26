@@ -98,7 +98,7 @@ export function Welcome({
           ref={cardRef}
           tabIndex={-1}
           onKeyDown={trapFocus}
-          className="onboard-card relative flex h-[calc(100dvh-1.5rem)] max-h-[56rem] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-ink-200 bg-card text-card-foreground shadow-modal outline-none md:h-auto md:max-h-none"
+          className="onboard-card relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-ink-200 bg-card text-card-foreground shadow-modal outline-none md:max-h-[calc(100dvh-3rem)]"
         >
           <button
             type="button"
@@ -109,23 +109,23 @@ export function Welcome({
             <Icon name="x" className="h-4 w-4" />
           </button>
 
-          <div className="grid min-h-0 flex-1 md:grid-cols-[1.05fr_1fr]">
+          <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] md:grid-cols-[1.05fr_1fr]">
             {/* Content (right column in RTL) */}
-            <div className="relative flex min-h-0 flex-col justify-between overflow-y-auto p-6 pt-16 sm:p-9 sm:pt-10 md:overflow-visible lg:p-11 lg:pt-12">
-              <div>
-                <div key={slide.id} className="onboard-slide mt-7 lg:mt-9">
+            <div className="relative flex min-h-0 flex-col overflow-hidden p-4 sm:p-9 sm:pt-10 lg:p-11 lg:pt-12">
+              <div className="min-h-0 flex-1 overflow-y-auto pe-1">
+                <div key={slide.id} className="onboard-slide sm:mt-7 lg:mt-9">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[0.625rem] font-bold text-brand-700 ring-1 ring-inset ring-brand-100 lg:text-[0.6875rem]">
                     <Icon name={slide.icon} className="h-3.5 w-3.5" />
                     {slide.eyebrow}
                   </span>
-                  <h1 className="mt-3 text-2xl font-extrabold leading-snug tracking-tight text-ink-900 sm:text-3xl lg:text-[2.125rem] lg:leading-tight">
+                  <h1 className="mt-2.5 text-xl font-extrabold leading-snug tracking-tight text-ink-900 sm:mt-3 sm:text-3xl lg:text-[2.125rem] lg:leading-tight">
                     {slide.title}
                   </h1>
-                  <p className="mt-2.5 max-w-md text-xs leading-6 text-ink-500 sm:text-sm sm:leading-7 lg:text-[0.9375rem] lg:leading-8">
+                  <p className="mt-2 max-w-md text-xs leading-5 text-ink-500 sm:mt-2.5 sm:text-sm sm:leading-7 lg:text-[0.9375rem] lg:leading-8">
                     {slide.body}
                   </p>
 
-                  <ul className="mt-5 space-y-2.5 lg:mt-6 lg:space-y-3">
+                  <ul className="mt-3 space-y-2 sm:mt-5 sm:space-y-2.5 lg:mt-6 lg:space-y-3">
                     {slide.points.map((point, pointIndex) => (
                       <li
                         key={point}
@@ -142,7 +142,7 @@ export function Welcome({
                 </div>
               </div>
 
-              <div className="mt-8 lg:mt-10">
+              <div className="mt-3 shrink-0 sm:mt-8 lg:mt-10">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5">
                     {slides.map((item, itemIndex) => (
@@ -178,7 +178,7 @@ export function Welcome({
                   </button>
                 </div>
 
-                <div className="mt-4 flex items-center gap-2">
+                <div className="mt-3 flex items-center gap-2 sm:mt-4">
                   {index > 0 ? (
                     <button
                       type="button"
@@ -210,27 +210,22 @@ export function Welcome({
                     )}
                   </button>
                 </div>
-
-                <p className="mt-3 text-center text-[0.625rem] leading-5 text-ink-500 lg:text-[0.6875rem]">
-
-                </p>
               </div>
             </div>
 
             {/* Animated preview (left column in RTL) */}
-            <div className="relative hidden overflow-hidden bg-navy md:block">
+            <div className="relative hidden min-h-0 overflow-hidden bg-navy md:block">
               <div aria-hidden="true" className="sarv-stars pointer-events-none absolute inset-0 opacity-[0.05]" />
               <Preview kind={slide.preview} userName={userName} card={card} />
-              <p className="absolute bottom-5 start-6 text-[0.6875rem] font-medium text-navy-200">
-
-              </p>
             </div>
           </div>
 
-          {/* Mobile preview strip */}
-          <div className="relative overflow-hidden bg-navy md:hidden">
-            <div className="scale-[0.78]">
-              <Preview kind={slide.preview} userName={userName} card={card} />
+          {/* Mobile preview strip: only shown when the viewport is tall enough. */}
+          <div className="onboard-mobile-preview relative shrink-0 overflow-hidden bg-navy">
+            <div className="flex h-[220px] items-center justify-center">
+              <div className="h-[340px] w-full shrink-0 scale-[0.64]">
+                <Preview kind={slide.preview} userName={userName} card={card} />
+              </div>
             </div>
           </div>
         </div>

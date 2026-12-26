@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toAsciiDigits, toPersianDigits } from "~/shared/persian";
+import { cn } from "./ui/cn";
 
 /** بزرگ‌ترین مقدار مجاز برای بخش ساعت (۲۴ یعنی پایان روز). */
 export const MAX_CLOCK_HOUR = 24;
@@ -34,6 +35,8 @@ function normalize(value: string): string {
 
 const inputClass =
   "h-11 w-14 rounded-xl border border-ink-300 bg-card text-center text-base font-extrabold tabular text-ink-900 outline-none transition-colors placeholder:text-sm placeholder:font-medium placeholder:text-ink-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:border-ink-200 disabled:bg-ink-50 disabled:text-ink-400 sm:w-16";
+const compactInputClass =
+  "h-10 w-9 rounded-xl border border-ink-300 bg-card text-center text-sm font-extrabold tabular text-ink-900 outline-none transition-colors placeholder:text-xs placeholder:font-medium placeholder:text-ink-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:border-ink-200 disabled:bg-ink-50 disabled:text-ink-400 sm:h-11 sm:w-16 sm:text-base";
 
 /**
  * ورودی ساعت ۲۴ ساعته با دو کادر مستقل و بزرگ برای ساعت و دقیقه.
@@ -47,6 +50,7 @@ export function TimeInput24({
   name,
   disabled,
   ariaLabel = "ساعت",
+  compact = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -55,6 +59,8 @@ export function TimeInput24({
   name?: string;
   disabled?: boolean;
   ariaLabel?: string;
+  /** Tighter mobile fields with the hour/minute captions reserved for desktop. */
+  compact?: boolean;
 }) {
   const [hour, setHour] = useState(() => split(value)[0]);
   const [minute, setMinute] = useState(() => split(value)[1]);
@@ -147,13 +153,23 @@ export function TimeInput24({
       dir="ltr"
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex items-end gap-1.5"
+      className={cn(
+        "inline-flex",
+        compact ? "items-center gap-1 sm:items-end sm:gap-1.5" : "items-end gap-1.5",
+      )}
     >
       {name ? (
         <input type="hidden" name={name} value={normalize(value)} />
       ) : null}
       <label className="flex flex-col items-center gap-1">
-        <span className="text-[0.625rem] font-semibold text-ink-500">ساعت</span>
+        <span
+          className={cn(
+            "text-[0.625rem] font-semibold text-ink-500",
+            compact && "hidden sm:block",
+          )}
+        >
+          ساعت
+        </span>
         <input
           id={fieldId}
           type="text"
@@ -168,17 +184,25 @@ export function TimeInput24({
           onChange={(event) => changeHour(event.target.value)}
           onFocus={(event) => event.currentTarget.select()}
           onBlur={(event) => blurHour(event.target.value)}
-          className={inputClass}
+          className={compact ? compactInputClass : inputClass}
         />
       </label>
       <span
         aria-hidden="true"
-        className="flex h-11 items-center text-lg font-black text-ink-400"
+        className={cn(
+          "flex items-center font-black text-ink-400",
+          compact ? "h-10 text-base sm:h-11 sm:text-lg" : "h-11 text-lg",
+        )}
       >
         :
       </span>
       <label className="flex flex-col items-center gap-1">
-        <span className="text-[0.625rem] font-semibold text-ink-500">
+        <span
+          className={cn(
+            "text-[0.625rem] font-semibold text-ink-500",
+            compact && "hidden sm:block",
+          )}
+        >
           دقیقه
         </span>
         <input
@@ -195,7 +219,7 @@ export function TimeInput24({
           onChange={(event) => changeMinute(event.target.value)}
           onFocus={(event) => event.currentTarget.select()}
           onBlur={(event) => blurMinute(event.target.value)}
-          className={inputClass}
+          className={compact ? compactInputClass : inputClass}
         />
       </label>
     </div>

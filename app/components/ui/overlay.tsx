@@ -100,7 +100,12 @@ export function useFloatingPosition({
     const vh = window.innerHeight;
     const margin = 8;
 
-    const width = floating.offsetWidth || minWidth || rect.width;
+    // A matchWidth panel paints at the trigger's width on the first frame;
+    // measuring its natural width before that made end-aligned/RTL menus
+    // appear sideways for a frame and then jump into place.
+    const width = matchWidth
+      ? Math.max(rect.width, minWidth ?? 0)
+      : Math.max(floating.offsetWidth || 0, minWidth ?? 0) || rect.width;
     const height = floating.offsetHeight || estimatedHeight || 0;
 
     const rtl = getComputedStyle(trigger).direction === "rtl";

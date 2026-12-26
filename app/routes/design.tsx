@@ -146,10 +146,11 @@ export default function DesignGallery() {
           </div>
           <Link
             to="/"
-            className="ms-auto inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+            aria-label="بازگشت به صفحه اصلی"
+            title="بازگشت به صفحه اصلی"
+            className="ms-auto inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/15"
           >
             <IconArrowLeft className="size-4" />
-            بازگشت به صفحه اصلی
           </Link>
         </div>
       </header>
