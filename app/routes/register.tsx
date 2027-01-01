@@ -36,12 +36,8 @@ import { useJsonFetcher } from "~/lib/use-json";
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getSessionUser(request);
   if (user) throw redirect(user.role === "admin" ? "/admin" : "/me");
-  const { listActiveMessages } = await import("~/.server/services/messages");
-  const [settings, messages] = await Promise.all([
-    getSettings(),
-    listActiveMessages({ surface: "home" }),
-  ]);
-  return { grades: settings.grades, messages };
+  const settings = await getSettings();
+  return { grades: settings.grades };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -95,7 +91,7 @@ export function meta() {
 }
 
 export default function RegisterPage({ loaderData }: Route.ComponentProps) {
-  const { grades, messages } = loaderData;
+  const { grades } = loaderData;
   const { fetcher, submit } = useJsonFetcher<ActionResult>();
   const busy = fetcher.state !== "idle";
   const result = fetcher.data;
@@ -192,7 +188,7 @@ export default function RegisterPage({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <AuthLayout wide messages={messages}>
+    <AuthLayout wide>
       <div className="mb-3 flex justify-start">
         <Link
           to="/"

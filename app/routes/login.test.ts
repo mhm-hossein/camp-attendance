@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 /**
- * The login page must show the same public announcements as home/register:
- * a closure notice only signed-in members can see arrives too late.
+ * Admin announcements are intentionally kept off the auth screens; they are
+ * still listed for the home/member surfaces where members expect them.
  */
 
 let env: typeof import("../.server/env").env;
 let loader: typeof import("./login").loader;
+let listActiveMessages: typeof import("../.server/services/messages").listActiveMessages;
 
 beforeAll(async () => {
   process.env.DATABASE_PATH = ":memory:";
@@ -14,10 +15,11 @@ beforeAll(async () => {
   const { migrate } = await import("../.server/db/migrate");
   await migrate(env.DB);
   ({ loader } = await import("./login"));
+  ({ listActiveMessages } = await import("../.server/services/messages"));
 });
 
 describe("login loader announcements", () => {
-  it("returns active public messages for a signed-out visitor", async () => {
+  it("does not expose admin announcements to the login page", async () => {
     const now = new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare(
@@ -43,9 +45,12 @@ describe("login loader announcements", () => {
       context: {},
     } as never);
 
-    expect(data.messages.map((message) => message.id)).toEqual([
+    expect("messages" in data).toBe(false);
+
+    // Public announcements still belong on the home surface.
+    const homeMessages = await listActiveMessages({ surface: "home" });
+    expect(homeMessages.map((message) => message.id)).toEqual([
       "login-msg-public",
     ]);
-    expect(data.messages[0].body).toBe("کمپ فردا تعطیل است.");
   });
 });
