@@ -2360,6 +2360,7 @@
   height: 100%;
   animation: hero-snow-fall var(--dur, 12s) linear var(--delay, 0s) infinite;
   will-change: transform;
+  z-index: 0;
 }
 
 .hero-snow-sway {
@@ -2412,6 +2413,7 @@
   );
   transform-origin: bottom;
   animation: hero-snow-grow 40s linear forwards;
+  z-index: 1;
 }
 
 @keyframes hero-snow-fall {
