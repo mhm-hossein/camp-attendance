@@ -10,8 +10,6 @@ export interface BannerProps {
   message: React.ReactNode;
   /** Priority colours: green (normal), yellow (important), red (urgent). */
   tone?: BannerTone;
-  /** Remembers dismissal in localStorage under this key. */
-  storageKey?: string;
   onDismiss?: () => void;
   className?: string;
 }
@@ -24,57 +22,28 @@ const toneClasses: Record<BannerTone, string> = {
   neutral: "bg-ink-100 text-ink-800",
 };
 
-const listeners = new Set<() => void>();
-const subscribe = (cb: () => void) => {
-  listeners.add(cb);
-  return () => {
-    listeners.delete(cb);
-  };
-};
-function readDismissed(key?: string) {
-  if (!key || typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-}
-
 /**
  * نوار اعلان (adapted from vibefarsi.ir/blocks/banner, without the link).
  * A compact one-line announcement with a dismiss button. Priority colours stay
  * driven by the message label: green = normal, yellow = important, red = urgent.
+ * Dismissal is intentionally ephemeral: it only hides the banner for the
+ * current mounted view, so reloading, signing out/in or another user session
+ * shows the announcement again.
  */
 export function Banner({
   message,
   tone = "brand",
-  storageKey,
   onDismiss,
   className,
 }: BannerProps) {
   const [closed, setClosed] = React.useState(false);
-  // Server renders the banner; stored dismissal is read on the client only
-  // through a store so hydration stays in sync.
-  const remembered = React.useSyncExternalStore(
-    subscribe,
-    () => readDismissed(storageKey),
-    () => false,
-  );
 
   function dismiss() {
     setClosed(true);
     onDismiss?.();
-    if (storageKey) {
-      try {
-        window.localStorage.setItem(storageKey, "1");
-      } catch {
-        // Private mode / storage disabled.
-      }
-      listeners.forEach((cb) => cb());
-    }
   }
 
-  if (closed || remembered) return null;
+  if (closed) return null;
 
   return (
     <div

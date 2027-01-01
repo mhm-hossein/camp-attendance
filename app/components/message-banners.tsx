@@ -17,7 +17,6 @@ export function MessageBanners({ messages }: { messages: AdminMessage[] }) {
           key={message.id}
           message={message.body}
           tone={TONE_BY_LABEL[message.label] ?? "success"}
-          storageKey={`banner:${message.id}`}
         />
       ))}
     </div>

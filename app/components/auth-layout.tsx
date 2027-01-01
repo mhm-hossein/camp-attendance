@@ -109,7 +109,6 @@ export function AuthLayout({
                         ? "warning"
                         : "success"
                   }
-                  storageKey={`banner:${message.id}`}
                 />
               ))}
             </div>
